@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders — TableTap Admin (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F97316',
+        'on-primary': '#1F2937',
+        'primary-container': '#FFEDE6',
+        'on-primary-container': '#783200',
+        'charcoal': '#1F2937',
+        'on-charcoal': '#FFFFFF',
+        'surface': '#F9FAFB',
+        'on-surface': '#1F2937',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1F2937',
+        'surface-container': '#F3F4F6',
+        'on-surface-container': '#1F2937',
+        'on-surface-variant': '#6B7280',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'success': '#16A34A',
+        'on-success': '#052E16',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#1F2937',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'drawer-enter': '220ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .new-badge-pulse { animation: gentlePulse 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Left Sidebar (4 sections only) -->
+    <aside class="w-60 shrink-0 bg-surface-card border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-sm pt-xs">
+          <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">restaurant_menu</span>
+          </div>
+          <div>
+            <p class="font-headline text-headline-md text-on-surface leading-tight" data-design-text-token="headline-md">TableTap</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Spice Garden</p>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-xs">
+          <a href="../orders-desktop/OrdersDesktop.html" aria-current="page" class="flex items-center gap-sm min-h-[48px] px-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Orders</span>
+          </a>
+          <a href="../menu-desktop/MenuDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">restaurant_menu</span>
+            <span data-design-text-token="label-lg">Menu</span>
+          </a>
+          <a href="../qr-desktop/QRCodesDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-lg">QR Codes</span>
+          </a>
+          <a href="../settings-desktop/SettingsDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-success-container/60 rounded-md px-md py-sm flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-success-container" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-md text-on-success-container" data-design-text-token="label-md">Accepting Orders</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg">
+
+      <!-- Top Header & Summary Strip -->
+      <header class="flex items-center justify-between gap-lg">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Live Table Orders</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Everything you need for each table is right on its card.</p>
+        </div>
+        <button id="soundToggleBtn" type="button" aria-pressed="true" class="inline-flex items-center gap-xs min-h-[48px] px-md rounded-full bg-success-container text-on-success-container font-label text-label-md">
+          <span id="soundIcon" class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          <span id="soundLabel" data-design-text-token="label-md">Sound Alert: On</span>
+        </button>
+      </header>
+
+      <!-- 3-Number Summary Strip -->
+      <section aria-label="Today summary" class="grid grid-cols-3 gap-md">
+        <div class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex items-center justify-between">
+          <div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Active Tables</p>
+            <p id="statActiveTables" class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">6</p>
+          </div>
+          <div class="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">table_restaurant</span>
+          </div>
+        </div>
+        <div class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex items-center justify-between">
+          <div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Unpaid Amount</p>
+            <p class="font-display text-display-lg text-on-warning-container tabular-nums" data-design-text-token="display-lg">₹1,690</p>
+          </div>
+          <div class="w-12 h-12 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">schedule</span>
+          </div>
+        </div>
+        <div class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex items-center justify-between">
+          <div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Today&#39;s Total</p>
+            <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">₹8,450</p>
+          </div>
+          <div class="w-12 h-12 rounded-md bg-success-container text-on-success-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">payments</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section aria-label="Filter orders" class="flex items-center gap-sm">
+        <button type="button" data-filter="all" aria-pressed="true" class="filter-chip min-h-[48px] px-lg rounded-full bg-charcoal text-on-charcoal font-label text-label-md">All (6)</button>
+        <button type="button" data-filter="unpaid" aria-pressed="false" class="filter-chip min-h-[48px] px-lg rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Unpaid (4)</button>
+        <button type="button" data-filter="preparing" aria-pressed="false" class="filter-chip min-h-[48px] px-lg rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Preparing (2)</button>
+        <button type="button" data-filter="served" aria-pressed="false" class="filter-chip min-h-[48px] px-lg rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Served (2)</button>
+      </section>
+
+      <!-- 3-Column Table Order Grid -->
+      <section id="ordersGrid" class="grid grid-cols-3 gap-lg items-stretch">
+
+        <!-- Table 5: NEW -->
+        <article data-table="Table 5" data-status="new" data-paid="false" class="order-card bg-surface-card rounded-lg border-2 border-warning shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <div class="flex items-center gap-sm">
+                  <h2 class="font-headline text-headline-lg text-on-surface">Table 5</h2>
+                  <span class="new-badge new-badge-pulse inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications_active</span>
+                    <span>NEW</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">2 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                <span>UNPAID</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-surface border border-outline-variant rounded-md px-md py-sm">
+              <span class="font-label text-label-md text-on-surface">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Paneer Butter Masala x1</span><span class="text-on-surface-variant tabular-nums">₹320</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Butter Naan x2</span><span class="text-on-surface-variant tabular-nums">₹160</span></li>
+            </ul>
+
+            <div class="bg-warning-container/60 rounded-md px-md py-sm flex items-start gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-on-warning-container shrink-0" aria-hidden="true">sticky_note_2</span>
+              <p class="font-body text-body-sm text-on-warning-container">Less spicy please, extra butter on naan</p>
+            </div>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹480</span>
+            </div>
+            <button type="button" onclick="advanceOrder(this)" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skillet</span>
+              <span>Start Preparing</span>
+            </button>
+            <button type="button" onclick="openPayModal(this)" class="pay-btn w-full min-h-[48px] rounded-md bg-surface-card border border-outline text-on-surface font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+              <span>Mark as Paid</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Table 2: Preparing + Unpaid -->
+        <article data-table="Table 2" data-status="preparing" data-paid="false" class="order-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-headline text-headline-lg text-on-surface">Table 2</h2>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">12 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                <span>UNPAID</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-surface border border-outline-variant rounded-md px-md py-sm">
+              <span class="font-body text-body-sm text-on-surface-variant">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-md text-on-primary-container">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Veg Biryani x2</span><span class="text-on-surface-variant tabular-nums">₹480</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Masala Chai x2</span><span class="text-on-surface-variant tabular-nums">₹110</span></li>
+            </ul>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹590</span>
+            </div>
+            <button type="button" onclick="advanceOrder(this)" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">room_service</span>
+              <span>Mark Served</span>
+            </button>
+            <button type="button" onclick="openPayModal(this)" class="pay-btn w-full min-h-[48px] rounded-md bg-surface-card border border-outline text-on-surface font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+              <span>Mark as Paid</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Table 8: Served + PAID -->
+        <article data-table="Table 8" data-status="served" data-paid="true" class="order-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-headline text-headline-lg text-on-surface">Table 8</h2>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">24 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                <span>PAID · UPI</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-success-container/50 rounded-md px-md py-sm">
+              <span class="font-body text-body-sm text-on-surface-variant">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-md text-on-success-container">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Paneer Tikka x1</span><span class="text-on-surface-variant tabular-nums">₹280</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Gulab Jamun x2</span><span class="text-on-surface-variant tabular-nums">₹160</span></li>
+            </ul>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹440</span>
+            </div>
+            <button type="button" onclick="closeTable(this)" class="w-full min-h-[48px] rounded-md bg-charcoal text-on-charcoal font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">done_all</span>
+              <span>Close Table</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Table 11: NEW -->
+        <article data-table="Table 11" data-status="new" data-paid="false" class="order-card bg-surface-card rounded-lg border-2 border-warning shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <div class="flex items-center gap-sm">
+                  <h2 class="font-headline text-headline-lg text-on-surface">Table 11</h2>
+                  <span class="new-badge new-badge-pulse inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications_active</span>
+                    <span>NEW</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">4 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                <span>UNPAID</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-surface border border-outline-variant rounded-md px-md py-sm">
+              <span class="font-label text-label-md text-on-surface">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Paneer Tikka x1</span><span class="text-on-surface-variant tabular-nums">₹280</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Masala Chai x1</span><span class="text-on-surface-variant tabular-nums">₹55</span></li>
+            </ul>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹335</span>
+            </div>
+            <button type="button" onclick="advanceOrder(this)" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skillet</span>
+              <span>Start Preparing</span>
+            </button>
+            <button type="button" onclick="openPayModal(this)" class="pay-btn w-full min-h-[48px] rounded-md bg-surface-card border border-outline text-on-surface font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+              <span>Mark as Paid</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Table 3: Served + Unpaid -->
+        <article data-table="Table 3" data-status="served" data-paid="false" class="order-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-headline text-headline-lg text-on-surface">Table 3</h2>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">31 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                <span>UNPAID</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-surface border border-outline-variant rounded-md px-md py-sm">
+              <span class="font-body text-body-sm text-on-surface-variant">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-md text-on-surface">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Veg Biryani x1</span><span class="text-on-surface-variant tabular-nums">₹240</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Gulab Jamun x1</span><span class="text-on-surface-variant tabular-nums">₹80</span></li>
+            </ul>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹320</span>
+            </div>
+            <button type="button" onclick="openPayModal(this)" class="pay-btn w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+              <span>Mark as Paid</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Table 1: Preparing + PAID (UPI) -->
+        <article data-table="Table 1" data-status="preparing" data-paid="true" class="order-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-headline text-headline-lg text-on-surface">Table 1</h2>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums">9 min ago</p>
+              </div>
+              <span class="payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                <span>PAID · UPI</span>
+              </span>
+            </header>
+
+            <div class="flex items-center gap-xs bg-surface border border-outline-variant rounded-md px-md py-sm">
+              <span class="font-body text-body-sm text-on-surface-variant">New</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-label text-label-md text-on-primary-container">Preparing</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Served</span>
+            </div>
+
+            <ul class="flex flex-col gap-xs">
+              <li class="flex justify-between font-body text-body-lg"><span>Paneer Butter Masala x1</span><span class="text-on-surface-variant tabular-nums">₹320</span></li>
+              <li class="flex justify-between font-body text-body-lg"><span>Butter Naan x3</span><span class="text-on-surface-variant tabular-nums">₹240</span></li>
+            </ul>
+          </div>
+
+          <footer class="flex flex-col gap-sm pt-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface-variant">Total Bill</span>
+              <span class="font-display text-display-lg text-on-surface tabular-nums">₹560</span>
+            </div>
+            <button type="button" onclick="advanceOrder(this)" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">room_service</span>
+              <span>Mark Served</span>
+            </button>
+          </footer>
+        </article>
+
+      </section>
+
+      <!-- Empty State -->
+      <section id="emptyState" hidden class="bg-surface-card rounded-lg border border-outline-variant p-2xl text-center flex flex-col items-center gap-sm">
+        <span class="material-symbols-outlined text-[48px] text-on-surface-variant" aria-hidden="true">receipt_long</span>
+        <h2 class="font-headline text-headline-md text-on-surface">No orders yet</h2>
+        <p class="font-body text-body-md text-on-surface-variant">New orders will appear here automatically.</p>
+      </section>
+
+    </main>
+
+    <!-- Payment Modal -->
+    <div id="payModal" hidden class="fixed inset-0 z-40 bg-charcoal/50 flex items-center justify-center p-md">
+      <div class="w-full max-w-sm bg-surface-card rounded-lg p-lg flex flex-col gap-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 id="payModalTitle" class="font-headline text-headline-md text-on-surface">Mark Table Paid</h3>
+          <button type="button" onclick="closePayModal()" aria-label="Close" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant">Choose payment method:</p>
+        <div class="flex flex-col gap-sm">
+          <button type="button" onclick="confirmPayment(&#39;Cash&#39;)" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg">Cash</button>
+          <button type="button" onclick="confirmPayment(&#39;Counter UPI&#39;)" class="w-full min-h-[48px] rounded-md border border-outline bg-surface-card text-on-surface font-label text-label-lg">UPI at Counter</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let activePayCard = null;
+    const soundBtn = document.getElementById('soundToggleBtn');
+    soundBtn.addEventListener('click', () => {
+      const isOn = soundBtn.getAttribute('aria-pressed') === 'true';
+      soundBtn.setAttribute('aria-pressed', String(!isOn));
+      if (isOn) {
+        soundBtn.className = 'inline-flex items-center gap-xs min-h-[48px] px-md rounded-full bg-surface-container text-on-surface-variant font-label text-label-md';
+        document.getElementById('soundIcon').textContent = 'volume_off';
+        document.getElementById('soundLabel').textContent = 'Sound Alert: Off';
+      } else {
+        soundBtn.className = 'inline-flex items-center gap-xs min-h-[48px] px-md rounded-full bg-success-container text-on-success-container font-label text-label-md';
+        document.getElementById('soundIcon').textContent = 'volume_up';
+        document.getElementById('soundLabel').textContent = 'Sound Alert: On';
+      }
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => {
+          b.setAttribute('aria-pressed', 'false');
+          b.className = 'filter-chip min-h-[48px] px-lg rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md';
+        });
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'filter-chip min-h-[48px] px-lg rounded-full bg-charcoal text-on-charcoal font-label text-label-md';
+        const f = btn.dataset.filter;
+        let visible = 0;
+        document.querySelectorAll('.order-card').forEach(card => {
+          const show = f === 'all' || (f === 'unpaid' && card.dataset.paid === 'false') || card.dataset.status === f;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        document.getElementById('emptyState').hidden = visible > 0;
+      });
+    });
+
+    function advanceOrder(btn) {
+      const card = btn.closest('.order-card');
+      if (card.dataset.status === 'new') {
+        card.dataset.status = 'preparing';
+        card.classList.remove('border-2', 'border-warning');
+        card.classList.add('border', 'border-outline-variant');
+        const badge = card.querySelector('.new-badge');
+        if (badge) badge.remove();
+        btn.querySelector('span:last-child').textContent = 'Mark Served';
+        btn.querySelector('.material-symbols-outlined').textContent = 'room_service';
+      } else if (card.dataset.status === 'preparing') {
+        card.dataset.status = 'served';
+        if (card.dataset.paid === 'true') {
+          btn.querySelector('span:last-child').textContent = 'Close Table';
+          btn.querySelector('.material-symbols-outlined').textContent = 'done_all';
+          btn.className = 'w-full min-h-[48px] rounded-md bg-charcoal text-on-charcoal font-label text-label-lg flex items-center justify-center gap-sm';
+          btn.onclick = () => closeTable(btn);
+        } else {
+          btn.remove();
+        }
+      }
+    }
+
+    function openPayModal(btn) {
+      activePayCard = btn.closest('.order-card');
+      document.getElementById('payModalTitle').textContent = 'Mark ' + activePayCard.dataset.table + ' Paid';
+      document.getElementById('payModal').hidden = false;
+    }
+    function closePayModal() {
+      document.getElementById('payModal').hidden = true;
+      activePayCard = null;
+    }
+    function confirmPayment(method) {
+      if (!activePayCard) return;
+      activePayCard.dataset.paid = 'true';
+      const badge = activePayCard.querySelector('.payment-badge');
+      badge.className = 'payment-badge inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+      badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span><span>PAID · ' + method + '</span>';
+      const payBtn = activePayCard.querySelector('.pay-btn');
+      if (payBtn) payBtn.remove();
+      closePayModal();
+    }
+    function closeTable(btn) {
+      btn.closest('.order-card').remove();
+      const rem = document.querySelectorAll('.order-card').length;
+      document.getElementById('statActiveTables').textContent = rem;
+      if (rem === 0) document.getElementById('emptyState').hidden = false;
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — TableTap Admin (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F97316',
+        'on-primary': '#1F2937',
+        'primary-container': '#FFEDE6',
+        'on-primary-container': '#783200',
+        'charcoal': '#1F2937',
+        'on-charcoal': '#FFFFFF',
+        'surface': '#F9FAFB',
+        'on-surface': '#1F2937',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1F2937',
+        'surface-container': '#F3F4F6',
+        'on-surface-container': '#1F2937',
+        'on-surface-variant': '#6B7280',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'success': '#16A34A',
+        'on-success': '#052E16',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#1F2937',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'drawer-enter': '220ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Left Sidebar -->
+    <aside class="w-60 shrink-0 bg-surface-card border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-sm pt-xs">
+          <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">restaurant_menu</span>
+          </div>
+          <div>
+            <p class="font-headline text-headline-md text-on-surface leading-tight">TableTap</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Spice Garden</p>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-xs">
+          <a href="../orders-desktop/OrdersDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+            <span>Orders</span>
+          </a>
+          <a href="../menu-desktop/MenuDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">restaurant_menu</span>
+            <span>Menu</span>
+          </a>
+          <a href="../qr-desktop/QRCodesDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_2</span>
+            <span>QR Codes</span>
+          </a>
+          <a href="../settings-desktop/SettingsDesktop.html" aria-current="page" class="flex items-center gap-sm min-h-[48px] px-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-success-container/60 rounded-md px-md py-sm flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-success-container" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-md text-on-success-container">Accepting Orders</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg">
+
+      <header class="flex items-center justify-between gap-lg max-w-4xl">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Settings</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Manage your restaurant details, payments, and ordering preferences.</p>
+        </div>
+        <button type="button" onclick="showSavedToast()" class="min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm">
+          Save Changes
+        </button>
+      </header>
+
+      <div class="grid grid-cols-2 gap-lg max-w-4xl items-start">
+
+        <!-- Restaurant Profile -->
+        <section class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-surface">Restaurant Profile</h2>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Restaurant Name</span>
+            <input type="text" value="Spice Garden" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Phone Number</span>
+            <input type="tel" value="+91 98765 43210" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Address</span>
+            <input type="text" value="14 MG Road, Indiranagar, Bengaluru" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg">
+          </label>
+        </section>
+
+        <!-- Payment Settings -->
+        <section class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-surface">Payment Settings</h2>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Your UPI ID</span>
+            <input type="text" value="spicegarden@okicici" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg">
+          </label>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <span class="font-body text-body-md text-on-surface">Online payment (UPI)</span>
+            <button type="button" role="switch" aria-checked="true" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-primary p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <span class="font-body text-body-md text-on-surface">Pay at counter</span>
+            <button type="button" role="switch" aria-checked="true" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-primary p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Billing -->
+        <section class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-surface">Billing</h2>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <span class="font-body text-body-md text-on-surface">Add GST / Tax</span>
+            <button type="button" role="switch" aria-checked="true" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-primary p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-sm">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">GST (%)</span>
+              <input type="number" value="5" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg tabular-nums">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Service Charge (%)</span>
+              <input type="number" value="0" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg tabular-nums">
+            </label>
+          </div>
+        </section>
+
+        <!-- Ordering & Notifications -->
+        <section class="bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-on-surface">Ordering &amp; Alerts</h2>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <div>
+              <p class="font-body text-body-md text-on-surface">Accept orders</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Turn off to pause QR ordering</p>
+            </div>
+            <button type="button" role="switch" aria-checked="true" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <div>
+              <p class="font-body text-body-md text-on-surface">Approve new orders first</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Staff confirms before kitchen sees it</p>
+            </div>
+            <button type="button" role="switch" aria-checked="false" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-outline p-xs">
+              <span class="inline-block h-6 w-6 translate-x-0 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-md min-h-[48px]">
+            <span class="font-body text-body-md text-on-surface">Sound alert for new orders</span>
+            <button type="button" role="switch" aria-checked="true" onclick="flipSwitch(this)" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-primary p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Account -->
+        <section class="col-span-2 bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex items-center justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Account</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Signed in as Spice Garden Owner</p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <button type="button" class="min-h-[48px] px-lg rounded-md border border-outline bg-surface-card text-on-surface font-label text-label-lg">Change Password</button>
+            <a href="../login-desktop/LoginDesktop.html" class="min-h-[48px] px-lg rounded-md bg-error-container text-on-error-container font-label text-label-lg flex items-center">Logout</a>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+    <div id="savedToast" hidden class="fixed top-6 right-8 z-40 bg-charcoal text-on-charcoal rounded-md px-lg py-md flex items-center gap-sm shadow-lg">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+      <span class="font-label text-label-md">Settings saved</span>
+    </div>
+
+  </div>
+
+  <script>
+    function flipSwitch(btn) {
+      const isOn = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!isOn));
+      const thumb = btn.querySelector('span');
+      if (isOn) {
+        btn.classList.remove('bg-primary', 'bg-success');
+        btn.classList.add('bg-outline');
+        thumb.classList.remove('translate-x-6');
+        thumb.classList.add('translate-x-0');
+      } else {
+        btn.classList.remove('bg-outline');
+        btn.classList.add('bg-primary');
+        thumb.classList.remove('translate-x-0');
+        thumb.classList.add('translate-x-6');
+      }
+    }
+    function showSavedToast() {
+      const t = document.getElementById('savedToast');
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 2200);
+    }
+  </script>
+
+
+</body></html>

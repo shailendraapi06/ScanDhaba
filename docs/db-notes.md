@@ -1,0 +1,86 @@
+# ScanDhaba — Database Notes (M2)
+
+Plain-language reference for the Supabase PostgreSQL schema created in Module M2.
+
+> **Source of truth:** `docs/TableTap TRD Technical Requirements Document.md` (§4, §6, §7, §8, §9, §12). Never edit an already-applied migration — always add a new numbered migration instead.
+
+---
+
+## 1. Tables Summary
+
+All primary keys are `uuid` (`gen_random_uuid()`), timestamps are `timestamptz` (`now()`), money is integer paise (`₹180.50` = `18050`), and status/method columns are `text` with `CHECK` constraints.
+
+| Table | Purpose | Key Rules |
+| --- | --- | --- |
+| `restaurants` | Tenant root (one row per restaurant) | Unique `slug` matching `^[a-z0-9]+(-[a-z0-9]+)*$`. Inserting a row auto-creates `restaurant_settings`. |
+| `restaurant_members` | Links `auth.users` to a restaurant (`owner` or `staff`) | Unique `(restaurant_id, user_id)`. Used by `is_member()`. |
+| `restaurant_settings` | One-to-one config per restaurant (UPI, tax, service charge, ordering toggles, sound alerts) | `tax_percent` and `service_charge_percent` in `0..100`. `updated_at` trigger. |
+| `restaurant_tables` | Physical tables with secret `qr_token` | Default token `encode(gen_random_bytes(16), 'hex')` (32 chars). Unique `(restaurant_id, label)` and `qr_token`. |
+| `menu_categories` | Menu sections (Starters, Main Course, etc.) | Unique `(restaurant_id, name)`. |
+| `menu_items` | Dishes with price in paise, veg/popular/available/archived flags | Composite FK `(category_id, restaurant_id)` → `menu_categories` (`ON DELETE RESTRICT`). |
+| `table_sessions` | One guest visit / running bill per table | Composite FK `(table_id, restaurant_id)` → `restaurant_tables`. Partial unique index enforces **only one `open` session per table**. |
+| `orders` | One batch of items sent on a Place Order tap | Composite FK `(session_id, restaurant_id)` → `table_sessions`. Unique `(restaurant_id, order_no)`. `updated_at` trigger. |
+| `order_items` | Line items belonging to an order | Snapshots `name_snapshot` and `unit_price_paise` at order time. `quantity` in `1..20`. `menu_item_id` uses `ON DELETE RESTRICT` so past items are archived instead of deleted. |
+| `payments` | Money received or claimed against a session | Composite FK `(session_id, restaurant_id)` → `table_sessions`. `amount_paise > 0`. `status` has no default (always explicit). Partial unique index on `gateway_ref` when not null. `created_by` nullable (`null` = customer or gateway). |
+
+---
+
+## 2. Views & Functions
+
+- **`is_member(rid uuid)`** (`SECURITY DEFINER`, `STABLE`): returns `true` when `auth.uid()` belongs to `rid` in `restaurant_members`. Used in all RLS and Storage policies.
+- **`session_summary` view** (`security_invoker = true`): derives `bill_paise` (orders not in `cancelled`, `pending_approval`), `paid_paise` (`confirmed` payments), `balance_paise` (`GREATEST(bill - paid, 0)`), `payment_status` (`unpaid` / `part_paid` / `paid`), and `has_pending_payment`.
+- **`place_order(p_slug, p_token, p_items, p_note, p_customer_name, p_customer_phone)`** (`SECURITY DEFINER`, callable by `service_role` **only**): validates table/token, locks table and `restaurant_settings` rows, validates items and loads DB prices, finds or creates the open session, calculates integer-paise subtotal/service/tax/total with round-half-up, assigns the next `order_no`, inserts `orders` + `order_items`, and returns summary JSON.
+
+### `place_order` Error Codes
+
+| Error Message | When Raised | Extra Info |
+| --- | --- | --- |
+| `INVALID_TABLE` | Restaurant missing/inactive or QR token invalid/inactive | — |
+| `ORDERING_PAUSED` | `restaurant_settings.accept_orders` is `false` | — |
+| `EMPTY_ORDER` | `p_items` is null, not an array, or has 0 items | — |
+| `TOO_MANY_LINES` | `p_items` has more than 50 lines | — |
+| `INVALID_QUANTITY` | Line quantity is missing, not a JSON integer, or outside `1..20` | — |
+| `ITEM_UNAVAILABLE` | One or more items do not exist, belong to another restaurant, are archived, or are out of stock | Exception `DETAIL` is a JSON array of offending `menu_item_id` strings |
+
+---
+
+## 3. Security, Realtime & Storage
+
+- **RLS** is enabled on all 10 tables.
+- **`anon` role** has all privileges revoked on existing and future objects in `public` (customers always talk to `/api/public/*` using `service_role` on the server).
+- **`authenticated` role** has table grants and RLS policies strictly scoped by `is_member(restaurant_id)` (or `user_id = auth.uid()` on `restaurant_members`). `orders` cannot be inserted or deleted by authenticated users directly; `order_items` is `SELECT` only via parent order membership.
+- **Realtime:** `orders`, `payments`, and `table_sessions` are added to `supabase_realtime` with `REPLICA IDENTITY FULL`.
+- **Storage:** Public bucket `menu-images` (2 MB max, `image/webp`, `image/jpeg`, `image/png`). Authenticated `INSERT`, `UPDATE`, `DELETE` are restricted to `{restaurant_id}/filename` where the UUID folder matches `is_member(...)`.
+
+---
+
+## 4. Migration Run Order (Supabase SQL Editor)
+
+Run each file once, in this exact order, on an empty Supabase project:
+
+1. `supabase/migrations/001_schema.sql`
+2. `supabase/migrations/002_functions_views.sql`
+3. `supabase/migrations/003_rls_grants_realtime.sql`
+4. `supabase/migrations/004_storage.sql`
+5. `supabase/migrations/005_seed_demo.sql`
+6. *(Manual, once)* Create an admin user in Supabase Dashboard → Authentication → Users, copy `supabase/migrations/006_link_admin_user.sql.example`, replace `YOUR_EMAIL_HERE`, and run it once in the SQL Editor (do not commit your real email).
+
+---
+
+## 5. How to Run Checks & Dev Reset
+
+- **Verification checks:** Paste `supabase/tests/m2_checks.sql` into the Supabase SQL Editor after running `001`–`005` and click Run. It is wrapped in `BEGIN ... ROLLBACK`, so zero test data is saved. Check the **Messages** tab for `PASS:` / `FAIL:` lines and the final summary (`16 PASSED, 0 FAILED` — covering checks 1, 2, 3, 4a–4d, 5, 6a–6d, 7, 8, 9a–9b).
+- **Dev reset (DESTRUCTIVE — dev only):** Paste `supabase/dev/reset.sql` into the SQL Editor to drop all ScanDhaba tables, views, functions, and `menu-images` policies (does not touch `auth.users`) before re-running `001`–`005`.
+
+---
+
+## 6. Additions / Differences vs. TRD
+
+1. **`orders.status` in `session_summary`:** TRD §6 mentions excluding `"cancelled and not pending approval or rejected"`, while TRD §7 has no `rejected` order status (only `payments` has `rejected`). `session_summary` excludes `('cancelled', 'pending_approval')` only.
+2. **`session_summary` when `bill_paise = 0`:** TRD §6 defines `unpaid` for `paid = 0 and bill > 0` and `paid` for `paid >= bill`. To resolve the `0/0` case clearly, `session_summary` returns `'unpaid'` when `bill_paise = 0 OR paid_paise = 0`.
+3. **Composite Foreign Keys & Uniqueness:** Added `UNIQUE (id, restaurant_id)` + composite FKs on `menu_items`, `table_sessions`, `orders`, and `payments` for DB-level tenant integrity, plus `UNIQUE (restaurant_id, label)` on `restaurant_tables`, `UNIQUE (restaurant_id, name)` on `menu_categories`, `UNIQUE (restaurant_id, order_no)` on `orders`, and slug regex `CHECK` on `restaurants`.
+4. **Timestamps & Auto-settings:** Added `created_at` and `updated_at` on `restaurant_settings`, an `AFTER INSERT` trigger on `restaurants` to auto-create its default settings row, and `set_updated_at()` triggers on `restaurant_settings` and `orders`.
+5. **Extra Indexes:** Added `idx_restaurant_members_user` and `idx_order_items_order` beyond the 4 indexes listed in TRD §6.
+6. **Extra `place_order` validations & error codes:** Added `EMPTY_ORDER`, `TOO_MANY_LINES`, `INVALID_QUANTITY` (strict JSON integer 1..20), string length caps (order note 300, line note 120, name 60, phone 20), and `SELECT ... FOR UPDATE` on `restaurant_settings` to guarantee race-free `order_no` assignment.
+7. **Seed Data:** `005_seed_demo.sql` seeds both `demo-dhaba` and a second tenant `test-cafe` (per TRD §16 isolation testing).
+8. **Storage & `payments` grants:** Added explicit `menu-images` bucket limits (2 MB; webp/jpeg/png) and UUID-checked folder policies. Allowed `authenticated` INSERT/UPDATE on `payments` directly (status-transition enforcement will move behind `/api/admin/*` in later modules).

@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — TableTap Admin (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F97316',
+        'on-primary': '#1F2937',
+        'primary-container': '#FFEDE6',
+        'on-primary-container': '#783200',
+        'charcoal': '#1F2937',
+        'on-charcoal': '#FFFFFF',
+        'surface': '#F9FAFB',
+        'on-surface': '#1F2937',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1F2937',
+        'surface-container': '#F3F4F6',
+        'on-surface-container': '#1F2937',
+        'on-surface-variant': '#6B7280',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'success': '#16A34A',
+        'on-success': '#052E16',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#1F2937',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'drawer-enter': '220ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Left Sidebar -->
+    <aside class="w-60 shrink-0 bg-surface-card border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-sm pt-xs">
+          <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">restaurant_menu</span>
+          </div>
+          <div>
+            <p class="font-headline text-headline-md text-on-surface leading-tight">TableTap</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Spice Garden</p>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-xs">
+          <a href="../orders-desktop/OrdersDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+            <span>Orders</span>
+          </a>
+          <a href="../menu-desktop/MenuDesktop.html" aria-current="page" class="flex items-center gap-sm min-h-[48px] px-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">restaurant_menu</span>
+            <span>Menu</span>
+          </a>
+          <a href="../qr-desktop/QRCodesDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_2</span>
+            <span>QR Codes</span>
+          </a>
+          <a href="../settings-desktop/SettingsDesktop.html" class="flex items-center gap-sm min-h-[48px] px-md rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-success-container/60 rounded-md px-md py-sm flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-success-container" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-md text-on-success-container">Accepting Orders</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg">
+
+      <header class="flex items-center justify-between gap-lg">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Menu</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Tap any price to edit it in 2 taps, or toggle stock right on the card.</p>
+        </div>
+        <div class="flex items-center gap-md">
+          <button type="button" onclick="alert(&#39;Manage categories: Starters, Main Course, Breads, Rice, Drinks, Desserts&#39;)" class="min-h-[48px] px-md rounded-md text-on-primary-container hover:bg-primary-container font-label text-label-lg flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+            <span>Manage categories</span>
+          </button>
+          <button type="button" onclick="openDrawer(&#39;&#39;, &#39;Main Course&#39;, &#39;&#39;)" class="min-h-[48px] px-lg rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+            <span>Add Item</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search + Category Chips -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="relative flex items-center w-80">
+          <span class="material-symbols-outlined text-[22px] text-on-surface-variant absolute left-md pointer-events-none" aria-hidden="true">search</span>
+          <input id="menuSearch" type="search" placeholder="Search dishes..." aria-label="Search dishes" class="w-full min-h-[48px] pl-2xl pr-md rounded-md bg-surface-card border border-outline text-body-lg focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-sm flex-wrap">
+          <button type="button" data-cat="All" aria-pressed="true" class="cat-chip min-h-[48px] px-md rounded-full bg-charcoal text-on-charcoal font-label text-label-md">All</button>
+          <button type="button" data-cat="Starters" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Starters</button>
+          <button type="button" data-cat="Main Course" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Main Course</button>
+          <button type="button" data-cat="Breads" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Breads</button>
+          <button type="button" data-cat="Rice" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Rice</button>
+          <button type="button" data-cat="Drinks" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Drinks</button>
+          <button type="button" data-cat="Desserts" aria-pressed="false" class="cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md">Desserts</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Menu Grid -->
+      <section class="grid grid-cols-3 gap-lg items-stretch">
+
+        <article data-cat="Main Course" data-name="Paneer Butter Masala" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_1.png" alt="Paneer Butter Masala" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Main Course · Popular</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Paneer Butter Masala</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹320</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="320" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Paneer Butter Masala&#39;, &#39;Main Course&#39;, &#39;320&#39;)" aria-label="Edit Paneer Butter Masala" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-success-container">In stock</span>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+        <article data-cat="Breads" data-name="Butter Naan" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_2.png" alt="Butter Naan" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Breads</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Butter Naan</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹80</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="80" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Butter Naan&#39;, &#39;Breads&#39;, &#39;80&#39;)" aria-label="Edit Butter Naan" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-success-container">In stock</span>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+        <article data-cat="Rice" data-name="Veg Biryani" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_3.png" alt="Veg Biryani" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Rice · Popular</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Veg Biryani</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹240</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="240" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Veg Biryani&#39;, &#39;Rice&#39;, &#39;240&#39;)" aria-label="Edit Veg Biryani" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-success-container">In stock</span>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+        <article data-cat="Starters" data-name="Paneer Tikka" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_4.png" alt="Paneer Tikka" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Starters</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Paneer Tikka</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹280</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="280" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Paneer Tikka&#39;, &#39;Starters&#39;, &#39;280&#39;)" aria-label="Edit Paneer Tikka" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-success-container">In stock</span>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+        <article data-cat="Drinks" data-name="Masala Chai" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_5.png" alt="Masala Chai" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Drinks</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Masala Chai</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹55</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="55" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Masala Chai&#39;, &#39;Drinks&#39;, &#39;55&#39;)" aria-label="Edit Masala Chai" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-surface-variant">Out of stock</span>
+            <button type="button" role="switch" aria-checked="false" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-outline p-xs">
+              <span class="inline-block h-6 w-6 translate-x-0 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+        <article data-cat="Desserts" data-name="Gulab Jamun" class="menu-card bg-surface-card rounded-lg border border-outline-variant shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-start gap-md">
+            <img src="images/image_6.png" alt="Gulab Jamun" class="w-20 h-20 rounded-md object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-sm border-2 border-success flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-success"></span></span>
+                <span class="font-body text-body-sm text-on-surface-variant">Desserts</span>
+              </div>
+              <h2 class="font-title text-title-lg text-on-surface">Gulab Jamun</h2>
+              <button type="button" onclick="editPriceInline(this)" class="price-display self-start inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container font-label text-label-lg tabular-nums">
+                <span>₹80</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </button>
+              <div class="price-editor hidden items-center gap-xs">
+                <input type="number" value="80" class="w-24 min-h-[40px] px-sm rounded-md border border-primary text-body-md tabular-nums">
+                <button type="button" onclick="savePriceInline(this)" class="min-h-[40px] px-sm rounded-md bg-primary text-on-primary font-label text-label-md">Save</button>
+              </div>
+            </div>
+            <button type="button" onclick="openDrawer(&#39;Gulab Jamun&#39;, &#39;Desserts&#39;, &#39;80&#39;)" aria-label="Edit Gulab Jamun" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-sm border-t border-outline-variant">
+            <span class="stock-label font-label text-label-md text-on-success-container">In stock</span>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleStock(this)" class="relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Desktop Side Drawer for Add / Edit Item -->
+    <div id="itemDrawer" hidden class="fixed inset-0 z-40 bg-charcoal/50 flex justify-end">
+      <div class="w-full max-w-md bg-surface-card min-h-[1024px] p-lg flex flex-col justify-between gap-md shadow-2xl overflow-y-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h3 id="drawerTitle" class="font-headline text-headline-md text-on-surface">Add Menu Item</h3>
+            <button type="button" onclick="closeDrawer()" aria-label="Close" class="w-12 h-12 rounded-md bg-surface-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="min-h-[80px] rounded-md border border-dashed border-outline bg-surface flex items-center justify-center gap-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_a_photo</span>
+            <span class="font-body text-body-md">Upload dish photo</span>
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Dish Name</span>
+            <input id="drawerName" type="text" placeholder="e.g. Paneer Butter Masala" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg">
+          </label>
+
+          <div class="grid grid-cols-2 gap-sm">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Category</span>
+              <select id="drawerCat" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg">
+                <option>Starters</option>
+                <option>Main Course</option>
+                <option>Breads</option>
+                <option>Rice</option>
+                <option>Drinks</option>
+                <option>Desserts</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Price (₹)</span>
+              <input id="drawerPrice" type="number" placeholder="320" class="min-h-[48px] px-md rounded-md border border-outline text-body-lg tabular-nums">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface">Description</span>
+            <textarea rows="3" placeholder="Creamy tomato gravy with soft paneer cubes" class="p-md rounded-md border border-outline text-body-lg"></textarea>
+          </label>
+
+          <div class="flex items-center gap-sm">
+            <button type="button" class="flex-1 min-h-[48px] rounded-md border-2 border-success bg-success-container text-on-success-container font-label text-label-md">Veg</button>
+            <button type="button" class="flex-1 min-h-[48px] rounded-md border border-outline bg-surface-card text-on-surface font-label text-label-md">Non-Veg</button>
+          </div>
+
+          <div class="flex items-center justify-between py-xs">
+            <span class="font-body text-body-md text-on-surface">Mark as Popular / Special</span>
+            <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-8 w-14 items-center rounded-full bg-primary p-xs">
+              <span class="inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm pt-md border-t border-outline-variant">
+          <button type="button" onclick="closeDrawer()" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg">Save Item</button>
+          <button id="drawerDeleteBtn" type="button" onclick="document.getElementById(&#39;deleteConfirm&#39;).hidden=false" class="w-full min-h-[48px] rounded-md bg-error-container text-on-error-container font-label text-label-lg">Delete Item</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation -->
+    <div id="deleteConfirm" hidden class="fixed inset-0 z-50 bg-charcoal/60 flex items-center justify-center p-md">
+      <div class="w-full max-w-sm bg-surface-card rounded-lg p-lg flex flex-col gap-md shadow-xl">
+        <h3 class="font-headline text-headline-md text-on-surface">Delete this dish?</h3>
+        <p class="font-body text-body-md text-on-surface-variant">Customers will no longer see it on your QR menu.</p>
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" onclick="document.getElementById(&#39;deleteConfirm&#39;).hidden=true" class="min-h-[48px] rounded-md border border-outline font-label text-label-lg">Cancel</button>
+          <button type="button" onclick="document.getElementById(&#39;deleteConfirm&#39;).hidden=true; closeDrawer();" class="min-h-[48px] rounded-md bg-error text-on-error font-label text-label-lg">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.cat-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(b => {
+          b.setAttribute('aria-pressed', 'false');
+          b.className = 'cat-chip min-h-[48px] px-md rounded-full bg-surface-card text-on-surface border border-outline font-label text-label-md';
+        });
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'cat-chip min-h-[48px] px-md rounded-full bg-charcoal text-on-charcoal font-label text-label-md';
+        filterMenu();
+      });
+    });
+    document.getElementById('menuSearch').addEventListener('input', filterMenu);
+    function filterMenu() {
+      const q = document.getElementById('menuSearch').value.toLowerCase();
+      const cat = document.querySelector('.cat-chip[aria-pressed="true"]').dataset.cat;
+      document.querySelectorAll('.menu-card').forEach(card => {
+        card.hidden = !((cat === 'All' || card.dataset.cat === cat) && card.dataset.name.toLowerCase().includes(q));
+      });
+    }
+    function editPriceInline(btn) {
+      btn.classList.add('hidden');
+      const ed = btn.parentElement.querySelector('.price-editor');
+      ed.classList.remove('hidden');
+      ed.classList.add('flex');
+    }
+    function savePriceInline(btn) {
+      const ed = btn.parentElement;
+      const val = ed.querySelector('input').value;
+      const disp = ed.parentElement.querySelector('.price-display');
+      disp.querySelector('span:first-child').textContent = '₹' + val;
+      ed.classList.add('hidden');
+      ed.classList.remove('flex');
+      disp.classList.remove('hidden');
+    }
+    function toggleStock(btn) {
+      const isOn = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!isOn));
+      const thumb = btn.querySelector('span');
+      const label = btn.parentElement.querySelector('.stock-label');
+      if (isOn) {
+        btn.className = 'relative inline-flex h-8 w-14 items-center rounded-full bg-outline p-xs';
+        thumb.className = 'inline-block h-6 w-6 translate-x-0 rounded-full bg-surface-card shadow-sm';
+        label.textContent = 'Out of stock';
+        label.className = 'stock-label font-label text-label-md text-on-surface-variant';
+      } else {
+        btn.className = 'relative inline-flex h-8 w-14 items-center rounded-full bg-success p-xs';
+        thumb.className = 'inline-block h-6 w-6 translate-x-6 rounded-full bg-surface-card shadow-sm';
+        label.textContent = 'In stock';
+        label.className = 'stock-label font-label text-label-md text-on-success-container';
+      }
+    }
+    function openDrawer(name, cat, price) {
+      document.getElementById('drawerTitle').textContent = name ? 'Edit Menu Item' : 'Add Menu Item';
+      document.getElementById('drawerName').value = name;
+      document.getElementById('drawerCat').value = cat;
+      document.getElementById('drawerPrice').value = price;
+      document.getElementById('drawerDeleteBtn').hidden = !name;
+      document.getElementById('itemDrawer').hidden = false;
+    }
+    function closeDrawer() { document.getElementById('itemDrawer').hidden = true; }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,196 @@
+# ScanDhaba — UI Design Notes
+
+Source of truth for visual implementation, extracted from the Google Stitch exports in `user_ui/` (customer) and `admin_ui/` (admin).
+
+> **Rule:** Never copy raw exported HTML blindly. Rebuild each screen as clean, reusable React + Tailwind components that match these designs. When design files conflict with generic defaults, the design files win for visual style; when they conflict with `docs/TableTap TRD Technical Requirements Document.md` on **behavior, data model, auth, or security**, the TRD wins (flag and confirm before deviating).
+
+---
+
+## 1. Design Folders Found
+
+| Side | Folder | Contents |
+| --- | --- | --- |
+| Customer | `user_ui/` | 3 screens (`screen_1_menu/code.html`, `screen_2_review_place_order/code.html`, `screen_3_order_status_bill_payment/code.html`) + 6 food photo assets in `screen_1_menu/images/` (`image_1.png`–`image_6.png`). |
+| Admin | `admin_ui/` | 5 sections × 2 viewports = 10 HTML files (`login`, `orders`, `menu`, `qr_codes`, `settings`, each with `_phone/code.html` and `_desktop/code.html`) + food photo assets in `menu_desktop/images/` (`image_1.png`–`image_6.png`) and `menu_phone/images/` (`image_1.png`–`image_5.png`). |
+
+*Note: All PNG files inside the design folders are dish photographs used inside menu cards — not full-screen UI screenshots. Full layouts, styles, and tokens are defined in the `code.html` files.*
+
+---
+
+## 2. Screen-to-Route Mapping
+
+### Customer App (Mobile-first, max-w-390px feel on desktop, public via `?t=[qr_token]`)
+
+| Design File | Screen Name | App Route | Notes |
+| --- | --- | --- | --- |
+| `user_ui/screen_1_menu/code.html` | Menu (with Item Detail & Cart bottom sheets) | `/r/[slug]` | Sticky header (restaurant name, Table pill, search, category chips), dish cards with veg/non-veg indicator + ADD/stepper, skeleton loader, sticky cart bar, in-screen Item Detail bottom sheet, in-screen Cart bottom sheet. |
+| `user_ui/screen_2_review_place_order/code.html` | Review & Place Order | `/r/[slug]/review` | Back button + Table pill, dine-in confirmation banner, editable item list with steppers, cooking instructions, optional name/phone, bill summary card, empty cart state, sticky `Place Order ₹X` button. |
+| `user_ui/screen_3_order_status_bill_payment/code.html` | Order Status, Bill & Payment | `/r/[slug]/status` | Order header + Table pill, success confirmation banner, 3-step progress stepper (Received / Preparing / Served), running bill with payment badge, inline Pay Now with UPI (GPay / PhonePe / Paytm chips) & Pay Later at Counter options, reassurance note, Paid banner, sticky `Add more items` button. |
+
+### Admin App (Phone-first bottom nav, Desktop 240px left sidebar, Supabase Auth)
+
+| Design Files (Phone & Desktop) | Section | App Route | Notes |
+| --- | --- | --- | --- |
+| `admin_ui/login_phone/code.html`, `admin_ui/login_desktop/code.html` | Login | `/admin/login` | Centered card with orange icon badge, brand title, sign-in subtitle, credential inputs, full-width primary Login button. |
+| `admin_ui/orders_phone/code.html`, `admin_ui/orders_desktop/code.html` | Orders (Home) | `/admin` | Sound alert toggle, 3-stat summary strip (Active Tables, Unpaid Amount, Today's Total), filter chips (`All`, `Unpaid`, `Preparing`, `Served`), 1-col (phone) / 3-col (desktop) table order cards with NEW amber highlight & pulse, payment badge, status stepper, action buttons (`Start Preparing`, `Mark Served`, `Mark as Paid`, `Close Table`), Mark Paid bottom sheet (phone) / modal (desktop), empty state. |
+| `admin_ui/menu_phone/code.html`, `admin_ui/menu_desktop/code.html` | Menu | `/admin/menu` | Manage categories action, Add Item button (FAB on phone, header button on desktop), search, category chips, 1-col (phone) / 3-col (desktop) item cards with photo, veg dot, inline tap-to-edit price, edit button, In stock toggle switch; Add/Edit bottom sheet (phone) / side drawer (desktop), delete confirmation dialog. |
+| `admin_ui/qr_codes_phone/code.html`, `admin_ui/qr_codes_desktop/code.html` | QR Codes | `/admin/qr` | Table count stepper (`-` / count / `+`) + `Generate QR Codes`, bulk `Download PDF` & `Print All`, printable Tent-Card preview, 1-col (phone) / 4-col (desktop) QR cards with Rename, Download, Print. |
+| `admin_ui/settings_phone/code.html`, `admin_ui/settings_desktop/code.html` | Settings | `/admin/settings` | 4 cards (1-col phone / 2-col desktop): Restaurant Profile, Payment Settings, Billing, Ordering & Alerts, plus Account section (Change Password, Logout), Save Changes button, Saved toast. |
+
+---
+
+## 3. Extracted Design Tokens
+
+Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CSS variables).
+
+### Colors
+
+| Token | Customer (`user_ui`) | Admin (`admin_ui`) | Usage |
+| --- | --- | --- | --- |
+| `primary` | `#F97316` | `#F97316` | Brand orange, primary CTAs, active chips (customer), switches |
+| `on-primary` | `#1F2937` | `#1F2937` | Dark charcoal text/icons on `#F97316` for high contrast |
+| `primary-text` | `#C25500` | *(not defined)* | Accessible orange text for prices & accents on white |
+| `primary-container` | `#FFEDE6` | `#FFEDE6` | Soft orange tint (Table pill, ADD button, active nav item) |
+| `on-primary-container` | `#552100` | `#783200` | Text on `primary-container` (unified note below) |
+| `secondary` / `charcoal` | `#1F2937` | `#1F2937` | Dark buttons (`Close Table`, `Download PDF`), active filter chips (admin), toast bg |
+| `on-secondary` / `on-charcoal` | `#FFFFFF` | `#FFFFFF` | White text on charcoal |
+| `surface` | `#FAFAF9` | `#F9FAFB` | Page background (`surface-customer` vs `surface-admin`) |
+| `on-surface` | `#1F2937` | `#1F2937` | Primary body/heading text |
+| `surface-card` | `#FFFFFF` | `#FFFFFF` | Cards, inputs, sheets, sidebars, bottom nav |
+| `surface-container` | `#F3F4F6` | `#F3F4F6` | Subtle wells, steppers, secondary buttons, skeletons |
+| `on-surface-variant` | `#6B7280` | `#6B7280` | Muted/secondary text, placeholders, inactive icons |
+| `outline` | `#E5E7EB` | `#D1D5DB` | Borders on inputs/buttons (note diff below) |
+| `outline-subtle` / `outline-variant` | `#F3F4F6` | `#E5E7EB` | Hairline dividers & card borders |
+| `success` / `on-success` | `#16A34A` / `#052E16` | `#16A34A` / `#052E16` | In-stock switch, veg dot, confirmation icon |
+| `success-container` / `on-success-container` | `#DCFCE7` / `#14532D` | `#DCFCE7` / `#14532D` | Paid badge, Sound On pill, Order Placed banner |
+| `warning` / `on-warning` | `#F59E0B` / `#451A03` | `#F59E0B` / `#1F2937` | NEW border & pulsing badge |
+| `warning-container` / `on-warning-container` | `#FEF3C7` / `#78350F` | `#FEF3C7` / `#78350F` | Unpaid badge, cooking note callout |
+| `error` / `on-error` | `#DC2626` / `#FFFFFF` | `#DC2626` / `#FFFFFF` | Non-veg dot, Delete confirm button |
+| `error-container` / `on-error-container` | `#FEE2E2` / `#7F1D1D` | `#FEE2E2` / `#7F1D1D` | Delete item & Logout buttons |
+
+### Typography
+
+- **Customer fonts:** `Poppins` (`600`, `700`) for `headline` & `title`; `Inter` (`400`, `600`) for `body` & `label`.
+- **Admin font:** `Inter` (`400`, `500`, `600`, `700`) for all roles (`display`, `headline`, `title`, `body`, `label`).
+- Both fonts are loaded with `next/font/google` in `src/app/layout.tsx` using CSS variables `--font-inter` and `--font-poppins`.
+- **Prices and numeric counts** always use `tabular-nums`.
+
+| Role | Customer Scale | Admin Scale |
+| --- | --- | --- |
+| `display-lg` | — | `28px / 34px`, `-0.5px`, `700` |
+| `display-lg-mobile` | — | `24px / 30px`, `-0.25px`, `700` |
+| `headline-lg` | `24px / 32px`, `-0.3px`, `700` | `24px / 32px`, `-0.25px`, `700` |
+| `headline-md` | `20px / 28px`, `-0.2px`, `700` | `20px / 28px`, `-0.15px`, `700` |
+| `title-lg` | — | `18px / 24px`, `0px`, `600` |
+| `title-md` | `16px / 22px`, `0px`, `600` | — |
+| `body-lg` | — | `16px / 24px`, `0px`, `400` |
+| `body-md` | `14px / 20px`, `0px`, `400` | `16px / 24px`, `0px`, `500` |
+| `body-sm` | — | `14px / 20px`, `0px`, `400` |
+| `label-lg` | `16px / 22px`, `0px`, `600` | `16px / 22px`, `0px`, `600` |
+| `label-md` | `14px / 20px`, `0px`, `600` | `14px / 20px`, `0px`, `600` |
+| `label-sm` | — | `12px / 16px`, `0.2px`, `600` |
+
+### Border Radius
+
+| Token | Customer | Admin | Usage |
+| --- | --- | --- | --- |
+| `sm` | `8px` | `8px` | Veg/non-veg icon box, skeleton lines |
+| `DEFAULT` / `md` | `12px` | `12px` | Buttons, inputs, search bar, thumbnails, nav items |
+| `lg` | `16px` | `16px` | Cards, sheet top corners (customer), banners |
+| `xl` | `24px` | `20px` | Bottom sheet top corners (admin) |
+| `full` | `9999px` | `9999px` | Chips, pills, toggles, icon buttons |
+
+### Spacing Scale
+
+- **Customer:** `gutter-xs: 4px`, `gutter-sm: 8px`, `gutter-md: 12px`, `gutter-lg: 16px`, `gutter-xl: 24px`, `section: 24px`, `page-margin: 16px`.
+- **Admin:** `xs: 4px`, `sm: 8px`, `md: 16px`, `lg: 24px`, `xl: 32px`, `2xl: 48px`.
+- **Touch targets:** Minimum `48px` height (`min-h-[48px]`) across buttons, inputs, chips, and steppers; primary sticky CTAs are `52px–56px`. Bottom nav items are `64px` tall.
+
+### Shadows
+
+- **Input / Search:** `0 2px 10px rgba(31, 41, 55, 0.04)`
+- **Card (Customer):** `0 2px 10px rgba(31, 41, 55, 0.06)`
+- **Card (Admin):** Tailwind `shadow-sm` paired with `1px` border (`#E5E7EB`)
+- **Sticky Cart Bar:** `0 -4px 20px rgba(31, 41, 55, 0.14)`
+- **Bottom Sheet:** `0 -4px 24px rgba(31, 41, 55, 0.16)`
+- **Modals / Drawers / Toast:** Tailwind `shadow-lg` / `shadow-xl` / `shadow-2xl`
+
+### Motion / Transitions
+
+- **Customer:** `state-change` `120ms ease-out`; `surface-enter` `240ms cubic-bezier(0.2, 0, 0, 1)`; `surface-exit` `160ms cubic-bezier(0.3, 0, 1, 1)`. Sheet slide-up animation & checkmark pop-in (respects `prefers-reduced-motion`).
+- **Admin:** `tap-feedback` `100ms ease-out`; `drawer-enter` `220ms cubic-bezier(0.2, 0, 0, 1)`; `drawer-exit` `150ms cubic-bezier(0.3, 0, 1, 1)`. Gentle pulse animation on the `NEW` order badge.
+
+### Icons
+
+- Both design sets use **Material Symbols Outlined** (`FILL` `0` default, `1` for active nav icon). Keep the icon style consistent when implementing components in later modules (either self-hosted/linked Material Symbols Outlined or matching crisp rounded icons — decide in M3/M6).
+
+---
+
+## 4. Reusable Components Spotted (for future modules — NOT built in M1)
+
+**Shared**
+- `BrandLogoMark` (40px rounded-md orange square with icon + title/subtitle)
+- `VegIndicator` (16px green/red bordered square with inner dot)
+- `CategoryChipBar` (horizontally scrollable pill chips with active state)
+- `SearchInput` (48px input with leading magnifying glass icon)
+- `StatusBadge` (payment: Unpaid / Part Paid / Paid / Verify Claim; order: New / Preparing / Served / Pending Approval / Cancelled)
+- `ToggleSwitch` (32×56px pill switch with white thumb)
+- `BottomSheet` / `SideDrawer` (mobile bottom sheet, desktop side drawer)
+- `ConfirmDialog` (centered modal for delete/force-close confirmations)
+- `Toast` (charcoal floating confirmation banner)
+- `EmptyState` (icon + heading + plain message)
+
+**Customer App**
+- `TablePill` (`Table 5` pill with table icon on `primary-container`)
+- `MenuItemCard` (1fr + 100px photo grid, veg dot, title, truncated desc, orange price, `ADD` / inline `QuantityStepper`)
+- `MenuItemSkeleton` (animated pulse matching `MenuItemCard`)
+- `QuantityStepper` (compact `− / qty / +` control, orange on menu card, neutral container on sheets/review)
+- `StickyCartBar` (`X items | ₹Y` + `View Order ^`)
+- `ItemDetailSheet` (photo, name, price, description, optional note, stepper, `Add ₹X`)
+- `CartSheet` (editable item rows, cooking instructions, subtotal/tax/total summary, `Continue`)
+- `BillSummaryCard` (subtotal, tax, service charge if applicable, bold total)
+- `OrderProgressStepper` (3-node icon stepper: Received → Preparing → Served)
+- `PaymentOptionCard` (Pay Now with UPI w/ GPay/PhonePe/Paytm chips; Pay Later at Counter)
+
+**Admin App**
+- `AdminSidebar` (240px fixed desktop sidebar: 4 nav links + `Accepting Orders` footer badge)
+- `AdminBottomNav` (64px fixed mobile 4-tab bar: Orders, Menu, QR Codes, Settings)
+- `SummaryStatCard` (Active Tables, Unpaid Amount, Today's Total)
+- `SoundAlertToggle` (pill toggle: `Sound On` / `Sound Off`)
+- `TableOrderCard` (header with table label + `NEW` pulse + payment badge, order status stepper, item list + notes, total bill, action buttons)
+- `MarkPaidSheet` / `MarkPaidModal` (Cash / UPI at Counter choice)
+- `AdminMenuCard` (80px photo, veg dot, category tag, title, inline tap-to-edit price, edit icon button, bottom row with stock label + toggle)
+- `MenuItemFormSheet` / `MenuItemFormDrawer` (photo upload box, name, category select, price, description, Veg/Non-Veg toggle buttons, Popular switch, Save/Delete)
+- `TableCountStepper` (`-` / big tabular count / `+` + Generate CTA)
+- `TentCardPreview` (printable branded QR tent-card preview)
+- `TableQrCard` (label, Rename action, QR code, restaurant name, Download / Print buttons)
+
+---
+
+## 5. Inconsistencies & Unclear Details to Resolve Later
+
+1. **Product Name (`TableTap` vs `ScanDhaba`):** All Stitch HTML files (and the filenames in `docs/`) still say `TableTap` and `Order #TT-104`, while the PRD/TRD text and project prompt use **ScanDhaba**. Use **ScanDhaba** in all app code.
+2. **Design folder path in TRD:** TRD §13 mentions `/design`, while the actual folders in the repo root are `user_ui/` and `admin_ui/`.
+3. **Token differences between Customer and Admin configs:**
+   - Background `surface`: `#FAFAF9` (customer) vs `#F9FAFB` (admin). Kept as separate `--color-surface` and `--color-surface-admin` tokens (matching the prompt too).
+   - `on-primary-container`: `#552100` (customer) vs `#783200` (admin).
+   - `on-warning`: `#451A03` (customer) vs `#1F2937` (admin).
+   - `outline`: `#E5E7EB` (customer) vs `#D1D5DB` (admin); `border-radius.xl`: `24px` (customer) vs `20px` (admin).
+   - `body-md` means `14px/400` in customer vs `16px/500` in admin.
+   - Customer uses `Poppins` for headings + `Inter` for body; Admin uses `Inter` everywhere. Both fonts are loaded so each side can match its design faithfully.
+   - `primary-text` (`#C25500`) is defined only in customer; safe to use in admin too if orange text is placed on white.
+4. **Admin Login fields mismatch (Design vs PRD/TRD):** Mockups show *"Phone or Email"* and *"Password or 4-Digit PIN"* pre-filled with sample credentials. PRD §7.5 & TRD §2 require **email and password only** (Supabase Auth). Follow TRD in M3.
+5. **Admin Orders card gaps (Design vs PRD/TRD):**
+   - Mockup shows a single flat list of items and one status stepper per card, whereas PRD/TRD allow **multiple orders per table session**, each with its own status and next-step button (`Start Preparing` / `Mark Served`).
+   - Mockup omits the `pending_approval` state (approval mode), `part_paid` badge (with balance due), and the amber *"Customer says paid, please verify"* Confirm/Reject chip.
+   - `Mark as Paid` sheet omits an editable amount field (defaulting to balance due) for partial payments.
+6. **Customer Screen 1 & 3 gaps (Design vs PRD/TRD):**
+   - Screen 1 has no visual mockup for **out-of-stock** greyed-out items or **ordering paused** banner.
+   - Screen 3 has no visual mockup for **`pending_approval`**, **`part_paid`**, the **UPI fallback (UPI ID + Copy button)**, **`I have paid`** button, or **closed table thank-you** state.
+   - Screen 1–3 hardcode `5% GST` and round rupee math (e.g., ₹450 × 5% = ₹23); real app computes integer paise on the server using restaurant settings (`prices_include_tax`, `tax_percent`, `service_charge_percent`).
+7. **Admin QR Codes & Settings gaps:**
+   - QR Codes design shows Rename + Generate + Download/Print/PDF, but omits per-table **Regenerate QR** and **Add/Remove table** controls specified in PRD §7.3 / TRD §9.
+   - Settings design omits **restaurant logo upload** and the **prices include tax** toggle specified in PRD §7.4 / TRD §6.
+8. **Broken relative links in mockups:** Customer `screen_1_menu/code.html` has leftover `data-img="../../images/..."` and `href="../cart/Cart.html"` strings; ignore them when building React components.
+9. **Sample prices differ across folders:** e.g., Paneer Butter Masala is `₹280` in `user_ui` vs `₹320` in `admin_ui`. Irrelevant for production (prices come from DB), just noted here.
+10. **Icons loading:** Stitch HTML pulls `Material Symbols Outlined` from Google Fonts CDN; confirm in M3/M6 whether to load Google Material Symbols Outlined or install an icon package.

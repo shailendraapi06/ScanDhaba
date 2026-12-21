@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen 2: Review &amp; Place Order — TableTap</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F97316',
+        'on-primary': '#1F2937',
+        'primary-text': '#C25500',
+        'primary-container': '#FFEDE6',
+        'on-primary-container': '#552100',
+        'secondary': '#1F2937',
+        'on-secondary': '#FFFFFF',
+        'surface': '#FAFAF9',
+        'on-surface': '#1F2937',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1F2937',
+        'surface-container': '#F3F4F6',
+        'on-surface-container': '#1F2937',
+        'on-surface-variant': '#6B7280',
+        'outline': '#E5E7EB',
+        'outline-subtle': '#F3F4F6',
+        'success': '#16A34A',
+        'on-success': '#052E16',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Contextual Header -->
+    <header class="sticky top-0 z-20 bg-surface/95 border-b border-outline-subtle px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../menu-home/MenuHome.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to menu" class="min-w-[48px] min-h-[48px] bg-surface-card text-on-surface border border-outline rounded-full inline-flex items-center justify-center hover:bg-surface-container">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Review Order</h1>
+      </div>
+      <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="px-gutter-md py-gutter-xs bg-primary-container text-on-primary-container font-body text-label-md rounded-full inline-flex items-center gap-gutter-xs shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_restaurant</span>
+        <span data-design-text-token="label-md">Table 5</span>
+      </span>
+    </header>
+
+    <main class="px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg flex-1">
+
+      <!-- Populated Order Review -->
+      <div id="cart-filled" class="flex flex-col gap-gutter-lg">
+
+        <!-- Table Confirmation Banner -->
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-primary-container text-on-primary-container rounded-md">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-body text-label-md">Ordering for Table 5 • Dine-In</span>
+        </div>
+
+        <!-- Compact Editable Order Summary List -->
+        <section aria-label="Selected items" class="bg-surface-card rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(31,41,55,0.06)] flex flex-col gap-gutter-md">
+          <div id="cart-items" class="flex flex-col divide-y divide-outline-subtle">
+
+            <!-- Row 1 -->
+            <div class="cart-row py-gutter-md first:pt-0 last:pb-0 flex items-center justify-between gap-gutter-md" data-price="280" data-qty="1">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-4 h-4 rounded-sm border border-success inline-flex items-center justify-center shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface truncate">Paneer Butter Masala</h2>
+                </div>
+                <span data-design-text-token="body-md" class="row-total font-body text-body-md text-primary-text tabular-nums">₹280</span>
+              </div>
+              <div class="inline-flex items-center bg-surface-container text-on-surface rounded-md min-h-[48px] border border-outline shrink-0">
+                <button type="button" aria-label="Decrease Paneer Butter Masala" class="row-dec min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">−</button>
+                <span data-design-text-token="label-md" class="row-qty font-body text-label-md px-gutter-xs tabular-nums">1</span>
+                <button type="button" aria-label="Increase Paneer Butter Masala" class="row-inc min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">+</button>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="cart-row py-gutter-md first:pt-0 last:pb-0 flex items-center justify-between gap-gutter-md" data-price="60" data-qty="1">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-4 h-4 rounded-sm border border-success inline-flex items-center justify-center shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface truncate">Butter Naan</h2>
+                </div>
+                <span data-design-text-token="body-md" class="row-total font-body text-body-md text-primary-text tabular-nums">₹60</span>
+              </div>
+              <div class="inline-flex items-center bg-surface-container text-on-surface rounded-md min-h-[48px] border border-outline shrink-0">
+                <button type="button" aria-label="Decrease Butter Naan" class="row-dec min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">−</button>
+                <span data-design-text-token="label-md" class="row-qty font-body text-label-md px-gutter-xs tabular-nums">1</span>
+                <button type="button" aria-label="Increase Butter Naan" class="row-inc min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">+</button>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="cart-row py-gutter-md first:pt-0 last:pb-0 flex items-center justify-between gap-gutter-md" data-price="110" data-qty="1">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-4 h-4 rounded-sm border border-success inline-flex items-center justify-center shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface truncate">Gulab Jamun</h2>
+                </div>
+                <span data-design-text-token="body-md" class="row-total font-body text-body-md text-primary-text tabular-nums">₹110</span>
+              </div>
+              <div class="inline-flex items-center bg-surface-container text-on-surface rounded-md min-h-[48px] border border-outline shrink-0">
+                <button type="button" aria-label="Decrease Gulab Jamun" class="row-dec min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">−</button>
+                <span data-design-text-token="label-md" class="row-qty font-body text-label-md px-gutter-xs tabular-nums">1</span>
+                <button type="button" aria-label="Increase Gulab Jamun" class="row-inc min-w-[44px] min-h-[48px] inline-flex items-center justify-center font-body text-label-lg">+</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Cooking Instructions & Optional Name/Phone -->
+        <div class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface">Add cooking instructions</span>
+            <input type="text" placeholder="e.g. Make Paneer medium spicy, serve naan hot" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-surface-card text-on-surface placeholder:text-on-surface-variant border border-outline rounded-md font-body text-body-md shadow-[0_2px_10px_rgba(31,41,55,0.04)] focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs w-full">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant">Name or phone for bill receipt (optional)</span>
+            <input type="text" placeholder="e.g. Aarav / 98765 43210" class="min-h-[48px] w-full px-gutter-lg py-gutter-md bg-surface-card text-on-surface placeholder:text-on-surface-variant border border-outline rounded-md font-body text-body-md shadow-[0_2px_10px_rgba(31,41,55,0.04)] focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+        </div>
+
+        <!-- Bill Summary Card -->
+        <section aria-label="Bill summary" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(31,41,55,0.06)] flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Bill Summary</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Subtotal</span>
+              <span id="bill-subtotal" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹450</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Taxes (5% GST)</span>
+              <span id="bill-tax" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹23</span>
+            </div>
+            <div class="border-t border-outline-subtle pt-gutter-sm flex items-center justify-between">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Total</span>
+              <span id="bill-total" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">₹473</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Empty Cart State -->
+      <section id="cart-empty" hidden class="bg-surface-card rounded-lg p-gutter-xl shadow-[0_2px_10px_rgba(31,41,55,0.06)] flex flex-col items-center text-center gap-gutter-md my-auto">
+        <div class="w-16 h-16 rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary-container text-headline-lg" aria-hidden="true">shopping_bag</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Your cart is empty</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Add something tasty from the menu to place an order for Table 5.</p>
+        </div>
+        <a href="../menu-home/MenuHome.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[48px] px-gutter-xl py-gutter-md bg-primary text-on-primary font-body text-label-lg rounded-md inline-flex items-center justify-center shadow-sm">
+          <span data-design-text-token="label-lg">Browse Menu</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Bottom Thumb-Zone Primary Button -->
+    <div id="cart-footer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface/95 border-t border-outline-subtle p-gutter-lg z-30">
+      <a href="../order-status/OrderStatus.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[56px] w-full px-gutter-xl py-gutter-md bg-primary text-on-primary font-body text-label-lg rounded-md inline-flex items-center justify-center shadow-sm hover:opacity-95 active:scale-[0.99] transition-transform duration-state-change tabular-nums">
+        <span id="place-order-label" data-design-text-token="label-lg">Place Order ₹473</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const container = document.getElementById('cart-items');
+      const filledView = document.getElementById('cart-filled');
+      const emptyView = document.getElementById('cart-empty');
+      const footer = document.getElementById('cart-footer');
+      const subEl = document.getElementById('bill-subtotal');
+      const taxEl = document.getElementById('bill-tax');
+      const totEl = document.getElementById('bill-total');
+      const placeLabel = document.getElementById('place-order-label');
+
+      function recalculate() {
+        const rows = Array.from(container.querySelectorAll('.cart-row'));
+        if (rows.length === 0) {
+          filledView.hidden = true;
+          footer.hidden = true;
+          emptyView.hidden = false;
+          return;
+        }
+        let sub = 0;
+        rows.forEach(row => {
+          const q = Number(row.dataset.qty || 0);
+          const p = Number(row.dataset.price || 0);
+          sub += q * p;
+          row.querySelector('.row-qty').textContent = String(q);
+          row.querySelector('.row-total').textContent = `₹${q * p}`;
+        });
+        const tax = Math.round(sub * 0.05);
+        const total = sub + tax;
+        subEl.textContent = `₹${sub}`;
+        taxEl.textContent = `₹${tax}`;
+        totEl.textContent = `₹${total}`;
+        placeLabel.textContent = `Place Order ₹${total}`;
+      }
+
+      container.addEventListener('click', (e) => {
+        const row = e.target.closest('.cart-row');
+        if (!row) return;
+        let q = Number(row.dataset.qty || 0);
+        if (e.target.closest('.row-inc')) {
+          row.dataset.qty = String(q + 1);
+          recalculate();
+        } else if (e.target.closest('.row-dec')) {
+          if (q <= 1) {
+            row.remove();
+          } else {
+            row.dataset.qty = String(q - 1);
+          }
+          recalculate();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
