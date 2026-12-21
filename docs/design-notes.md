@@ -194,3 +194,16 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 8. **Broken relative links in mockups:** Customer `screen_1_menu/code.html` has leftover `data-img="../../images/..."` and `href="../cart/Cart.html"` strings; ignore them when building React components.
 9. **Sample prices differ across folders:** e.g., Paneer Butter Masala is `₹280` in `user_ui` vs `₹320` in `admin_ui`. Irrelevant for production (prices come from DB), just noted here.
 10. **Icons loading:** Stitch HTML pulls `Material Symbols Outlined` from Google Fonts CDN; confirm in M3/M6 whether to load Google Material Symbols Outlined or install an icon package.
+
+---
+
+## 6. M3 Implementation Notes (Admin Auth, Shell & Settings)
+
+- **Icons:** Using `lucide-react` (already installed via shadcn) instead of Google Material Symbols CDN so icons bundle locally with zero extra network font requests.
+- **Session & Route Protection:** Implemented in `src/proxy.ts` (Next.js 16 replacement for `middleware.ts`), verifying sessions with `supabase.auth.getUser()` and refreshing cookies on `/admin/*`.
+- **Cache Components:** With `cacheComponents: true` in `next.config.ts`, auth-reading Server Components (`LoginGate`, `AdminPanelShell`, `SettingsContent`) sit behind `<Suspense>` boundaries.
+- **Admin Shell:**
+  - Desktop (`lg+`): sticky 240px left sidebar (`w-60`) with logo/name header, 4 links, dynamic `Accepting Orders` / `Orders Paused` status badge, and `Logout` action at the bottom. Content sits in a centered `max-w-4xl` container.
+  - Phone: sticky top bar with logo + restaurant name, fixed 4-tab bottom nav (`min-h-[64px]`) with `pb-[env(safe-area-inset-bottom)]` paired with `viewportFit: "cover"` in `src/app/layout.tsx`.
+- **Settings Enhancements vs. Mockup:** Added restaurant logo upload (client canvas resize to max 512px WebP under 300 KB -> `menu-images/{restaurant_id}/logo-{timestamp}.webp`), read-only `slug`, `Menu prices already include tax` toggle, dynamic ₹100 billing example, unsaved-changes pill, sticky phone `Save Changes` button positioned above the bottom nav, and inline expandable Change Password form inside the Account card.
+- **Toasts:** Custom lightweight `ToastProvider` (`src/components/ui/toast.tsx`) styled with the Stitch charcoal toast tokens (`bg-charcoal text-on-charcoal`, positioned above bottom nav on phone and top-right on desktop).
