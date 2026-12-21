@@ -1,7 +1,28 @@
-export default function CustomerMenuPage() {
+import { Suspense } from "react";
+import { MenuApp } from "@/components/customer/MenuApp";
+import { MenuSkeleton } from "@/components/customer/StateScreens";
+
+async function CustomerMenuContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <h1 className="font-headline text-headline-md text-on-surface">Menu</h1>
-    </main>
+    <Suspense fallback={<MenuSkeleton />}>
+      <MenuApp slug={slug} />
+    </Suspense>
+  );
+}
+
+export default function CustomerMenuPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<MenuSkeleton />}>
+      <CustomerMenuContent params={params} />
+    </Suspense>
   );
 }

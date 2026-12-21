@@ -229,3 +229,14 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 - **Active Order Tag:** Cards whose table has an open `table_sessions` row display an amber `Active order` pill next to the label; removing such a table is blocked with a clear dialog.
 - **Localhost Warning:** Displays an amber banner at the top of `/admin/qr` whenever `NEXT_PUBLIC_APP_URL` points to `localhost`, `127.0.0.1`, `::1`, or `0.0.0.0`.
 - **Print Hiding:** Added `print:hidden` to `AdminNav`, screen content wrapper, and `ToastProvider` notifications so printing outputs only the tent-card(s).
+
+---
+
+## 9. M6 Implementation Notes (Customer Menu — Screen 1)
+
+- **Layout Width:** Centered column capped at `max-w-[480px]` on tablet/desktop (design mockup used `390px`), `min-h-[100dvh]`, safe-area padding on sticky header, cart bar, and bottom sheets.
+- **Category Navigation:** Grouped sections with category headings and `IntersectionObserver` scroll-spy; tapping a chip scrolls smoothly to its section while the active orange pill tracks scroll position.
+- **Out-of-stock & Paused States:** Unavailable items render muted with a grey `"Out of stock"` pill and grayscale photo (no ADD button). Paused ordering renders an amber banner, hides ADD/stepper controls, and hides the cart bar.
+- **Cart Bottom Sheet (TRD/prompt over mockup):** Shows **subtotal only** (no tax/total calculation and no order-level cooking instructions field — those belong to Screen 2 in M7). Conditionally shows `"Taxes are added at checkout"` when `tax_enabled && !prices_include_tax`. Added inline per-item note editing and a delete button per row.
+- **Item Card Details:** Shows `Popular` pill when `is_popular` is true, veg/non-veg indicator (`VegIndicator`), `next/image` lazy-loaded `100×100` photo or first-letter placeholder, and a `Max 20` hint when quantity hits 20.
+- **Bottom Sheets:** Custom `BottomSheet` component with slide-up animation (`prefers-reduced-motion` safe), drag handle, swipe-down to close, tap-outside/Escape close, body scroll lock, `overscroll-behavior: contain`, and focus trap.

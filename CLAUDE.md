@@ -33,6 +33,7 @@ Rules:
 ## 4. Architecture Rules
 
 - **Customer app is PUBLIC (no login)** and talks only to Next.js route handlers under `/api/public/*`, which use the Supabase service-role key on the server only. The browser never gets direct database access for customers.
+- **Customer code never imports the browser Supabase client; it only calls `/api/public/*`.**
 - **Admin app** uses Supabase Auth login and the Supabase client with the admin's session (protected by Row Level Security).
 - **Admin pages must only use the session-bound Supabase clients; the service-role client is for `src/app/api/public/*` and webhooks only.**
 - **Money** is always stored and calculated as integer paise (`₹180.50` = `18050`). Never floats. Always format INR via `src/lib/money.ts`.
@@ -100,3 +101,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M3 Admin auth + shell + settings: done
 - M4 Menu management: done
 - M5 QR codes and tables: done
+- M6 Customer menu (Screen 1): done

@@ -196,6 +196,42 @@
   }
 }
 
+/* Customer app native-feel helpers */
+.customer-app {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes customerSheetSlideUp {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-slide-up {
+  animation: customerSheetSlideUp 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-slide-up {
+    animation: none;
+  }
+}
+
 @page {
   size: A4 portrait;
   margin: 10mm;
