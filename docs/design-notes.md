@@ -207,3 +207,15 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
   - Phone: sticky top bar with logo + restaurant name, fixed 4-tab bottom nav (`min-h-[64px]`) with `pb-[env(safe-area-inset-bottom)]` paired with `viewportFit: "cover"` in `src/app/layout.tsx`.
 - **Settings Enhancements vs. Mockup:** Added restaurant logo upload (client canvas resize to max 512px WebP under 300 KB -> `menu-images/{restaurant_id}/logo-{timestamp}.webp`), read-only `slug`, `Menu prices already include tax` toggle, dynamic ₹100 billing example, unsaved-changes pill, sticky phone `Save Changes` button positioned above the bottom nav, and inline expandable Change Password form inside the Account card.
 - **Toasts:** Custom lightweight `ToastProvider` (`src/components/ui/toast.tsx`) styled with the Stitch charcoal toast tokens (`bg-charcoal text-on-charcoal`, positioned above bottom nav on phone and top-right on desktop).
+
+---
+
+## 7. M4 Implementation Notes (Admin Menu Management)
+
+- **Shell Container Width:** Widened `src/app/admin/(panel)/layout.tsx` content container from `max-w-4xl` to `max-w-7xl` so desktop Menu cards render cleanly in 2–4 columns (`grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4`). Kept `max-w-4xl` inside `src/app/admin/(panel)/settings/page.tsx` so Settings layout stays unchanged.
+- **Responsive Overlays:** Added reusable `ResponsiveSheet` (`src/components/ui/responsive-sheet.tsx` — bottom sheet with `rounded-t-[20px]` on phone, `max-w-md` right-side drawer on `lg+`) and `ConfirmDialog` (`src/components/ui/confirm-dialog.tsx`).
+- **Menu Cards:** Out-of-stock cards use muted surface (`bg-surface-container/50 opacity-75`) with slightly desaturated thumbnail (`grayscale-[35%]`). Items without a photo display a soft-orange initial badge (`bg-primary-container/60`).
+- **Popular Indicator:** Shown as an orange pill badge (`Popular`) alongside the veg/non-veg indicator and category name for clearer scannability than plain dot text.
+- **Inline Price Edit:** Displays `₹X` pill with pencil icon; tapping opens a rupee input with `Save` and `Cancel` buttons (`Enter` saves, `Escape` cancels).
+- **Phone FAB:** Positioned at `bottom-[calc(80px+env(safe-area-inset-bottom))]` above the bottom nav bar, with extra bottom padding (`pb-16`) on mobile so the final card's toggle is never obscured.
+- **Dish Photos:** Displayed via `next/image` with `fill`, `sizes="80px"`, and `loading="lazy"`; allowed dynamically by `next.config.ts` `remotePatterns`.

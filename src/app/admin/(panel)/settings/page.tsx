@@ -80,8 +80,10 @@ function SettingsSkeleton() {
 
 export default function AdminSettingsPage() {
   return (
-    <Suspense fallback={<SettingsSkeleton />}>
-      <SettingsContent />
-    </Suspense>
+    <div className="mx-auto w-full max-w-4xl">
+      <Suspense fallback={<SettingsSkeleton />}>
+        <SettingsContent />
+      </Suspense>
+    </div>
   );
 }

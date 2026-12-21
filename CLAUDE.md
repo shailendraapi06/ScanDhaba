@@ -98,3 +98,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M1 Scaffold: done
 - M2 Database: done (migrations 001-005 in supabase/migrations, checks in supabase/tests)
 - M3 Admin auth + shell + settings: done
+- M4 Menu management: done

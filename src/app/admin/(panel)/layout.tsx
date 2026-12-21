@@ -29,7 +29,7 @@ async function AdminPanelShell({ children }: { children: ReactNode }) {
           acceptOrders={acceptOrders}
         />
         <main className="min-w-0 flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-4 lg:p-8 lg:pb-12">
-          <div className="mx-auto w-full max-w-4xl">{children}</div>
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </ToastProvider>
