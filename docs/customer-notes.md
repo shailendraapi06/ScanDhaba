@@ -80,3 +80,7 @@ Short reference for the public customer menu (`GET /api/public/menu` and `/r/[sl
 - Ordering paused (`accept_orders = false`) → Warning banner, ADD/stepper disabled, cart bar hidden.
 - Active open session → Green banner showing current bill amount + `View order` link to `/r/{slug}/status?t=...`.
 - Visibility refresh → Re-fetches menu silently when tab returns to visible after being hidden for more than 60 seconds.
+
+---
+
+*Note (M7 update):* Menu state and token resolution are now shared between Screen 1 and Screen 2 via `MenuProvider` (`src/lib/customer/useMenu.tsx`) mounted in `src/app/r/[slug]/layout.tsx`. See `docs/order-notes.md` for Screen 2 and `POST /api/public/orders`.

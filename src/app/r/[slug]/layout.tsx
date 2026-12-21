@@ -1,8 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import { CartProvider } from "@/components/customer/CartProvider";
+import { MenuProvider } from "@/lib/customer/useMenu";
 import { MenuSkeleton } from "@/components/customer/StateScreens";
 
-async function CustomerCartShell({
+async function CustomerProvidersShell({
   params,
   children,
 }: {
@@ -10,7 +11,11 @@ async function CustomerCartShell({
   children: ReactNode;
 }) {
   const { slug } = await params;
-  return <CartProvider slug={slug}>{children}</CartProvider>;
+  return (
+    <MenuProvider slug={slug}>
+      <CartProvider slug={slug}>{children}</CartProvider>
+    </MenuProvider>
+  );
 }
 
 export default function CustomerRestaurantLayout({
@@ -22,7 +27,7 @@ export default function CustomerRestaurantLayout({
 }) {
   return (
     <Suspense fallback={<MenuSkeleton />}>
-      <CustomerCartShell params={params}>{children}</CustomerCartShell>
+      <CustomerProvidersShell params={params}>{children}</CustomerProvidersShell>
     </Suspense>
   );
 }

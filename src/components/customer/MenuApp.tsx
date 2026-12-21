@@ -1,12 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  clearStoredToken,
-  getStoredToken,
-  saveStoredToken,
-} from "@/lib/customer/token";
+import { getStoredToken, saveStoredToken } from "@/lib/customer/token";
 import { customerMenuHref } from "@/lib/customer/links";
 import { computeCartTotals } from "@/lib/customer/cart";
 import { useMenu } from "@/lib/customer/useMenu";
@@ -31,7 +27,7 @@ import {
   MissingTokenState,
   NoSearchResultsState,
 } from "@/components/customer/StateScreens";
-import type { PublicMenuItem, PublicMenuResponse } from "@/types/public";
+import type { PublicMenuItem } from "@/types/public";
 
 export function MenuApp({ slug }: { slug: string }) {
   const router = useRouter();
@@ -51,6 +47,7 @@ export function MenuApp({ slug }: { slug: string }) {
   const suppressObserverRef = useRef(false);
 
   const cart = useCart();
+  const { state, retry, setToken } = useMenu();
 
   // Resolve QR token from URL (?t=) or localStorage fallback; preserve ?t= in URL.
   useEffect(() => {
@@ -66,33 +63,15 @@ export function MenuApp({ slug }: { slug: string }) {
       }
     }
 
+    setToken(nextToken);
     const timer = window.setTimeout(() => {
       setResolvedToken(nextToken);
       setTokenChecked(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [slug, urlToken, router]);
+  }, [slug, urlToken, router, setToken]);
 
-  const handleMenuSuccess = useCallback(
-    (data: PublicMenuResponse) => {
-      const removed = cart.reconcileWithItems(data.items);
-      if (removed > 0) {
-        setShowReconcileNotice(true);
-      }
-    },
-    [cart]
-  );
-
-  const handleInvalidTable = useCallback(() => {
-    clearStoredToken(slug);
-  }, [slug]);
-
-  const { state, retry } = useMenu(slug, resolvedToken, {
-    onSuccess: handleMenuSuccess,
-    onInvalidTable: handleInvalidTable,
-  });
-
-  // Also reconcile once cart finishes hydrating if menu arrived first.
+  // Reconcile cart whenever menu loads/refreshes and cart is hydrated.
   useEffect(() => {
     if (!cart.hydrated || state.status !== "ready") return;
     const removed = cart.reconcileWithItems(state.data.items);

@@ -240,3 +240,13 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 - **Cart Bottom Sheet (TRD/prompt over mockup):** Shows **subtotal only** (no tax/total calculation and no order-level cooking instructions field — those belong to Screen 2 in M7). Conditionally shows `"Taxes are added at checkout"` when `tax_enabled && !prices_include_tax`. Added inline per-item note editing and a delete button per row.
 - **Item Card Details:** Shows `Popular` pill when `is_popular` is true, veg/non-veg indicator (`VegIndicator`), `next/image` lazy-loaded `100×100` photo or first-letter placeholder, and a `Max 20` hint when quantity hits 20.
 - **Bottom Sheets:** Custom `BottomSheet` component with slide-up animation (`prefers-reduced-motion` safe), drag handle, swipe-down to close, tap-outside/Escape close, body scroll lock, `overscroll-behavior: contain`, and focus trap.
+
+---
+
+## 10. M7 Implementation Notes (Customer Review & Place Order — Screen 2)
+
+- **Layout Width & Chrome:** Centered `max-w-[480px]` column, sticky header with circular Back button, `"Your order"` title, and `Table X` pill, matching Screen 1.
+- **Editable Lines:** Each row shows veg indicator, name, `₹price × qty = ₹lineTotal`, inline `"Add a note"` / `"Note: ..."` toggle (`max 120`), `- qty +` stepper (`max 20`), and explicit trash/remove button.
+- **Cooking Instructions & Contact:** Whole-order cooking instructions uses a 2-row `<textarea>` with `0/300` counter. Optional name/phone sits inside a collapsible card (collapsed by default) matching prompt §4 (mockup showed a single always-visible text input).
+- **Bill Summary:** Uses exact integer-paise `computePricing()` preview matching `public.place_order()`: Subtotal, optional Service charge (`> 0`), optional Tax (`Tax (X%)` or `Includes tax (X%)`), Total, helper note `"Final bill is confirmed when you place the order."`, and `"This will be added to your table's bill"` pill when a table session is already open.
+- **Status Stub (`/r/[slug]/status`):** Temporarily reads the `sessionStorage` snapshot saved on successful order placement to show `"Order #X placed"` + total + approval notice when `status === "pending_approval"`. Replaced by live polling/payment in M9.

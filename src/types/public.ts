@@ -1,4 +1,4 @@
-import type { PaymentState } from "@/lib/status";
+import type { OrderStatus, PaymentState } from "@/lib/status";
 import type {
   MenuCategoryRow,
   MenuItemRow,
@@ -62,6 +62,43 @@ export interface PublicMenuResponse {
   session: PublicSessionSummary | null;
 }
 
+export interface PlaceOrderItemPayload {
+  menu_item_id: string;
+  quantity: number;
+  note?: string | null;
+}
+
+export interface PlaceOrderRequest {
+  slug: string;
+  t: string;
+  items: PlaceOrderItemPayload[];
+  note?: string | null;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+}
+
+export interface PlaceOrderResponse {
+  order_no: number;
+  status: OrderStatus;
+  subtotal_paise: number;
+  tax_paise: number;
+  service_paise: number;
+  total_paise: number;
+  session: PublicSessionSummary;
+}
+
+export type PublicErrorCode =
+  | "INVALID_TABLE"
+  | "ORDERING_PAUSED"
+  | "ITEM_UNAVAILABLE"
+  | "EMPTY_ORDER"
+  | "TOO_MANY_LINES"
+  | "INVALID_QUANTITY"
+  | "INVALID_REQUEST"
+  | "PAYLOAD_TOO_LARGE"
+  | "SERVER_ERROR";
+
 export interface PublicErrorResponse {
-  error: "INVALID_TABLE" | "SERVER_ERROR";
+  error: PublicErrorCode;
+  item_ids?: string[];
 }

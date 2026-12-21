@@ -1,9 +1,28 @@
-export default function ReviewOrderPage() {
+import { Suspense } from "react";
+import { ReviewScreen } from "@/components/customer/review/ReviewScreen";
+import { MenuSkeleton } from "@/components/customer/StateScreens";
+
+async function ReviewContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <h1 className="font-headline text-headline-md text-on-surface">
-        Review Order
-      </h1>
-    </main>
+    <Suspense fallback={<MenuSkeleton />}>
+      <ReviewScreen slug={slug} />
+    </Suspense>
+  );
+}
+
+export default function ReviewOrderPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<MenuSkeleton />}>
+      <ReviewContent params={params} />
+    </Suspense>
   );
 }

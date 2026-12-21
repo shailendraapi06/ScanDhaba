@@ -102,3 +102,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M4 Menu management: done
 - M5 QR codes and tables: done
 - M6 Customer menu (Screen 1): done
+- M7 Review and place order: done
