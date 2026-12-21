@@ -1,0 +1,87 @@
+-- =============================================================================
+-- ScanDhaba Template 006: Link Admin User to Restaurant
+-- DO NOT run automatically!
+--
+-- Instructions:
+-- 1. First create an admin user in Supabase Dashboard -> Authentication -> Users.
+-- 2. Replace YOUR_EMAIL_HERE below with the email of the admin user you created
+--    in Supabase Authentication, then run this script ONCE in the SQL Editor.
+-- 3. Do NOT commit your real email to git.
+-- =============================================================================
+
+DO $$
+DECLARE
+  v_email text := 'YOUR_EMAIL_HERE';
+  v_slug text := 'demo-dhaba';
+  v_user_id uuid;
+  v_restaurant_id uuid;
+BEGIN
+  IF v_email = 'YOUR_EMAIL_HERE' THEN
+    RAISE NOTICE 'Skipped: replace YOUR_EMAIL_HERE with your Supabase Auth user email first.';
+    RETURN;
+  END IF;
+
+  SELECT id INTO v_user_id
+  FROM auth.users
+  WHERE lower(email) = lower(v_email)
+  LIMIT 1;
+
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Auth user not found for email: %. Create the user in Supabase Authentication first.', v_email;
+  END IF;
+
+  SELECT id INTO v_restaurant_id
+  FROM public.restaurants
+  WHERE slug = v_slug
+  LIMIT 1;
+
+  IF v_restaurant_id IS NULL THEN
+    RAISE EXCEPTION 'Restaurant not found for slug: %. Run 005_seed_demo.sql first.', v_slug;
+  END IF;
+
+  INSERT INTO public.restaurant_members (restaurant_id, user_id, role)
+  VALUES (v_restaurant_id, v_user_id, 'owner')
+  ON CONFLICT (restaurant_id, user_id) DO NOTHING;
+
+  RAISE NOTICE 'Linked user % as owner of %.', v_email, v_slug;
+END;
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Optional: Link a SECOND user to "test-cafe" for multi-tenant isolation tests.
+-- Uncomment and replace TEST_CAFE_EMAIL_HERE, then run once.
+-- -----------------------------------------------------------------------------
+/*
+DO $$
+DECLARE
+  v_email text := 'TEST_CAFE_EMAIL_HERE';
+  v_slug text := 'test-cafe';
+  v_user_id uuid;
+  v_restaurant_id uuid;
+BEGIN
+  SELECT id INTO v_user_id
+  FROM auth.users
+  WHERE lower(email) = lower(v_email)
+  LIMIT 1;
+
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Auth user not found for email: %', v_email;
+  END IF;
+
+  SELECT id INTO v_restaurant_id
+  FROM public.restaurants
+  WHERE slug = v_slug
+  LIMIT 1;
+
+  IF v_restaurant_id IS NULL THEN
+    RAISE EXCEPTION 'Restaurant not found for slug: %', v_slug;
+  END IF;
+
+  INSERT INTO public.restaurant_members (restaurant_id, user_id, role)
+  VALUES (v_restaurant_id, v_user_id, 'owner')
+  ON CONFLICT (restaurant_id, user_id) DO NOTHING;
+
+  RAISE NOTICE 'Linked user % as owner of %.', v_email, v_slug;
+END;
+$$;
+*/

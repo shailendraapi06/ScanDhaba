@@ -89,8 +89,10 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - Explain clearly how to test each module when finished.
 - Never print, hardcode, or commit secrets or real `.env` values.
 - Never modify, move, or delete anything in `docs/` (PRD/TRD), `user_ui/`, or `admin_ui/`.
+- Never change an already-applied migration; add a new numbered migration instead.
 - Always compare finished UI screens against the design files in `user_ui/` and `admin_ui/` before calling a UI module done.
 
 ## Progress log
 
 - M1 Scaffold: done
+- M2 Database: done (migrations 001-005 in supabase/migrations, checks in supabase/tests)
