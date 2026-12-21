@@ -63,7 +63,7 @@ export function AdminNav({ restaurant, acceptOrders }: AdminNavProps) {
   return (
     <>
       {/* Desktop slim left sidebar (lg and up) */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-r border-outline-variant bg-surface-card p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-r border-outline-variant bg-surface-card p-4 print:hidden lg:flex">
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-2.5 px-1 pt-1">
             <RestaurantAvatar
@@ -138,7 +138,7 @@ export function AdminNav({ restaurant, acceptOrders }: AdminNavProps) {
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-outline-variant bg-surface-card px-4 py-2 lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-outline-variant bg-surface-card px-4 py-2 print:hidden lg:hidden">
         <RestaurantAvatar
           name={restaurant.name}
           logoUrl={restaurant.logo_url}
@@ -156,7 +156,7 @@ export function AdminNav({ restaurant, acceptOrders }: AdminNavProps) {
       {/* Phone fixed bottom navigation with safe-area padding */}
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-outline-variant bg-surface-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-outline-variant bg-surface-card pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

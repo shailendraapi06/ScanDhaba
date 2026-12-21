@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           role="status"
           aria-live={toast.tone === "error" ? "assertive" : "polite"}
           className={cn(
-            "fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 rounded-md px-4 py-3 shadow-lg lg:inset-x-auto lg:bottom-auto lg:right-8 lg:top-6 lg:min-w-[260px]",
+            "fixed inset-x-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 rounded-md px-4 py-3 shadow-lg print:hidden lg:inset-x-auto lg:bottom-auto lg:right-8 lg:top-6 lg:min-w-[260px]",
             toast.tone === "error"
               ? "bg-error text-on-error"
               : "bg-charcoal text-on-charcoal"

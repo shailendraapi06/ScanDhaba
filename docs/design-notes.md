@@ -219,3 +219,13 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 - **Inline Price Edit:** Displays `₹X` pill with pencil icon; tapping opens a rupee input with `Save` and `Cancel` buttons (`Enter` saves, `Escape` cancels).
 - **Phone FAB:** Positioned at `bottom-[calc(80px+env(safe-area-inset-bottom))]` above the bottom nav bar, with extra bottom padding (`pb-16`) on mobile so the final card's toggle is never obscured.
 - **Dish Photos:** Displayed via `next/image` with `fill`, `sizes="80px"`, and `loading="lazy"`; allowed dynamically by `next.config.ts` `remotePatterns`.
+
+---
+
+## 8. M5 Implementation Notes (Admin QR Codes & Tables)
+
+- **QR Card Actions:** Added `Copy link` button (full-width outline button below `Download` and `Print`) and a `More` (`⋮`) menu containing `Rename`, `Regenerate QR`, and `Remove` (per TRD §9 / prompt §3–4). Raw `qr_token` text is never rendered on screen.
+- **Tent-Card Preview & Print:** Shared `TentCard` component used for the on-page preview and `@media print` sheet (A4 portrait, 2×2 grid with dashed cut guides, `height: 274mm` to prevent trailing blank pages). PNG downloads and `jspdf` PDF exports share a matching `1200×1680px` canvas renderer (`src/lib/qr/exportCard.ts`).
+- **Active Order Tag:** Cards whose table has an open `table_sessions` row display an amber `Active order` pill next to the label; removing such a table is blocked with a clear dialog.
+- **Localhost Warning:** Displays an amber banner at the top of `/admin/qr` whenever `NEXT_PUBLIC_APP_URL` points to `localhost`, `127.0.0.1`, `::1`, or `0.0.0.0`.
+- **Print Hiding:** Added `print:hidden` to `AdminNav`, screen content wrapper, and `ToastProvider` notifications so printing outputs only the tent-card(s).
