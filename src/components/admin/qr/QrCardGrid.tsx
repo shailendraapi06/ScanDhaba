@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -17,7 +17,11 @@ import {
   renameTableAction,
   type TableWithStatus,
 } from "@/app/admin/(panel)/qr/actions";
-import { buildTableUrl, isLocalAppUrl } from "@/lib/qr/buildTableUrl";
+import {
+  buildTableUrl,
+  isLocalAppUrl,
+  resolveAppUrl,
+} from "@/lib/qr/buildTableUrl";
 import { renderQrDataUrl } from "@/lib/qr/renderQr";
 import { downloadTentCardPng } from "@/lib/qr/exportCard";
 import { downloadAllQrPdf } from "@/lib/qr/exportPdf";
@@ -38,6 +42,10 @@ interface QrCardGridProps {
   appUrl: string;
   initialTables: TableWithStatus[];
 }
+
+const subscribeNoop = () => () => {};
+const getClientOrigin = () => window.location.origin;
+const getServerOrigin = () => "";
 
 function chunkIntoPages<T>(items: T[], size: number): T[][] {
   const pages: T[][] = [];
@@ -91,16 +99,26 @@ export function QrCardGrid({
 
   const [printSingleId, setPrintSingleId] = useState<string | null>(null);
 
-  const showLocalWarning = isLocalAppUrl(appUrl);
+  const browserOrigin = useSyncExternalStore(
+    subscribeNoop,
+    getClientOrigin,
+    getServerOrigin
+  );
+  const effectiveAppUrl = resolveAppUrl(appUrl, browserOrigin);
+  const showLocalWarning = isLocalAppUrl(effectiveAppUrl);
 
   // Build QR URLs in memory only (never logged or displayed as plain token text).
   const tableLinks = useMemo(() => {
     const map: Record<string, string> = {};
     for (const table of tables) {
-      map[table.id] = buildTableUrl(appUrl, restaurantSlug, table.qr_token);
+      map[table.id] = buildTableUrl(
+        effectiveAppUrl,
+        restaurantSlug,
+        table.qr_token
+      );
     }
     return map;
-  }, [tables, appUrl, restaurantSlug]);
+  }, [tables, effectiveAppUrl, restaurantSlug]);
 
   // Render on-screen QR images client-side using the qrcode library.
   useEffect(() => {
@@ -109,7 +127,7 @@ export function QrCardGrid({
     async function renderMissing() {
       const nextEntries: [string, string][] = [];
       for (const table of tables) {
-        const key = `${table.id}:${table.qr_token}`;
+        const key = `${table.id}:${table.qr_token}:${effectiveAppUrl}`;
         if (qrUrls[key]) continue;
         const url = tableLinks[table.id];
         if (!url) continue;
@@ -140,13 +158,13 @@ export function QrCardGrid({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tables, tableLinks]);
+  }, [tables, tableLinks, effectiveAppUrl]);
 
   // Sample preview QR shown when there are no tables yet.
   useEffect(() => {
     if (tables.length > 0) return;
     let cancelled = false;
-    const sampleUrl = `${appUrl.trim().replace(/\/+$/, "")}/r/${encodeURIComponent(restaurantSlug)}`;
+    const sampleUrl = `${effectiveAppUrl.trim().replace(/\/+$/, "")}/r/${encodeURIComponent(restaurantSlug)}`;
     void renderQrDataUrl(sampleUrl, {
       width: 320,
       errorCorrectionLevel: "Q",
@@ -156,7 +174,7 @@ export function QrCardGrid({
     return () => {
       cancelled = true;
     };
-  }, [tables.length, appUrl, restaurantSlug]);
+  }, [tables.length, effectiveAppUrl, restaurantSlug]);
 
   // Reset single-table print scope after the browser print dialog finishes.
   useEffect(() => {
@@ -168,7 +186,7 @@ export function QrCardGrid({
   }, []);
 
   function getQrDataUrl(table: TableWithStatus): string | null {
-    return qrUrls[`${table.id}:${table.qr_token}`] ?? null;
+    return qrUrls[`${table.id}:${table.qr_token}:${effectiveAppUrl}`] ?? null;
   }
 
   async function handleGenerate() {

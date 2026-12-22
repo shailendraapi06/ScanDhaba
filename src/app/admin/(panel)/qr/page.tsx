@@ -1,11 +1,36 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { getAdminContext } from "@/lib/admin/getAdminContext";
 import { fetchActiveTablesWithStatus } from "@/app/admin/(panel)/qr/actions";
+import { resolveAppUrl } from "@/lib/qr/buildTableUrl";
 import { QrCardGrid } from "@/components/admin/qr/QrCardGrid";
 import { Skeleton } from "@/components/ui/skeleton";
 
+function getRequestOrigin(headerList: Headers): string | null {
+  const hostHeader =
+    headerList.get("x-forwarded-host") ?? headerList.get("host");
+  const host = hostHeader?.split(",")[0]?.trim();
+  if (!host) return null;
+
+  const protoHeader = headerList.get("x-forwarded-proto");
+  const rawProto = protoHeader?.split(",")[0]?.trim().toLowerCase();
+  const isLocalHost =
+    /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?$/i.test(host);
+  const proto =
+    rawProto === "http" || rawProto === "https"
+      ? rawProto
+      : isLocalHost
+        ? "http"
+        : "https";
+
+  return `${proto}://${host}`;
+}
+
 async function QrContent() {
-  const context = await getAdminContext();
+  const [context, headerList] = await Promise.all([
+    getAdminContext(),
+    headers(),
+  ]);
 
   if (!context.restaurant) {
     return null;
@@ -29,7 +54,10 @@ async function QrContent() {
     );
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const appUrl = resolveAppUrl(
+    process.env.NEXT_PUBLIC_APP_URL,
+    getRequestOrigin(headerList)
+  );
 
   return (
     <QrCardGrid
