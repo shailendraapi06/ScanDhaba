@@ -84,3 +84,5 @@ Short reference for the public customer menu (`GET /api/public/menu` and `/r/[sl
 ---
 
 *Note (M7 update):* Menu state and token resolution are now shared between Screen 1 and Screen 2 via `MenuProvider` (`src/lib/customer/useMenu.tsx`) mounted in `src/app/r/[slug]/layout.tsx`. See `docs/order-notes.md` for Screen 2 and `POST /api/public/orders`.
+
+*Note (M9 update):* Table/token lookup is now centralized in `src/lib/public/resolveTable.ts` (reused by `menu`, `session`, and `upi-claim` endpoints). Screen 3 (`/r/[slug]/status`) is live with 5s polling, bill summary, and UPI claim flow — see `docs/payment-notes.md`.

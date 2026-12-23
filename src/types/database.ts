@@ -209,3 +209,15 @@ export interface AdminCloseSessionResult {
   closed_reason: string;
   closed_at: string;
 }
+
+export interface ClaimUpiPaymentResult {
+  already_pending: boolean;
+  amount_paise: number;
+}
+
+export type ClaimUpiPaymentErrorCode =
+  | "INVALID_TABLE"
+  | "NO_OPEN_SESSION"
+  | "ONLINE_PAYMENT_DISABLED"
+  | "NOTHING_DUE"
+  | "TOO_MANY_CLAIMS";

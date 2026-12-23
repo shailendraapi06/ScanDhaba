@@ -23,6 +23,11 @@ export const publicMenuQuerySchema = z.object({
   t: qrTokenParamSchema,
 });
 
+export const upiClaimBodySchema = z.object({
+  slug: slugParamSchema,
+  t: qrTokenParamSchema,
+});
+
 export const itemNoteSchema = z
   .string()
   .trim()

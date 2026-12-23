@@ -260,3 +260,13 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 - **Mark as Paid Sheet:** Bottom sheet on phone (`rounded-t-[20px]`), centered modal on desktop (`lg+`). Includes method choice (`Cash` / `UPI at counter`) and editable rupee amount input prefilled with `balance_paise` (supports partial payments up to balance due).
 - **Close Table Dialog:** Always available in card footer. When blockers exist, explains them in plain language and provides a destructive `Close anyway` action with an optional reason field.
 - **Grid & Header:** `grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4`, live `ConnectionDot` (`Live` / `Reconnecting...`), `SoundControl` (`Enable sound` → mute/unmute bell), `Open for 4h+` badge for long-open tables, and `FilterChips` with counts.
+
+---
+
+## 12. M9 Implementation Notes (Customer Status, Bill & Pay — Screen 3)
+
+- **Layout Width & Chrome:** Centered `max-w-[480px]` column matching Screens 1–2, sticky header with circular Back button, `"Order #X"` title (newest non-cancelled order), restaurant name, subtle `"Reconnecting…"` pill on poll backoff, and `Table X` badge.
+- **Progress Stepper:** Shows 3 steps (`Received` / `Preparing` / `Served`) normally, expands to 4 steps when `pending_approval` (`Waiting approval` first), and shows a calm `"Cancelled by the restaurant"` card if all orders are cancelled.
+- **Running Bill & Orders List:** `BillCard` derives subtotal/service/tax from counted orders (excluding `cancelled` and `pending_approval`) and displays the authoritative `bill_paise`, `paid_paise` (if `> 0`), `balance_paise`, and `PaymentBadge`. `OrderList` displays all orders oldest-first with `"Not added to your bill yet"` for `pending_approval` and muted/strikethrough styling for `cancelled`.
+- **Payment Section (TRD/prompt over mockup):** Shows `All paid. Thank you!` when `payment_status === "paid"`. Otherwise handles `pending` claim verification notice, `rejected` gentle retry notice, primary `Pay ₹X with UPI` deep link button with GPay/PhonePe/Paytm chips, fallback `upi_id` + **Copy UPI ID** box, secondary `I have paid ₹X` button with confirm dialog, counter payment info card, and `"Please ask the staff to pay."` fallback when neither method is active.
+- **Empty, Closed & Polling States:** Separate `EmptyScreen` (`session = null` on first load) and `ClosedScreen` (`session` existed earlier in this visit and is now `null`, clearing the local cart). Polling runs every 5s while visible (15s backoff on error) with gentle highlight rings on status changes (`motion-reduce:transition-none`).

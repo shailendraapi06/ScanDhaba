@@ -1,55 +1,31 @@
-import type { OrderStatus } from "@/lib/status";
+const JUST_PLACED_PREFIX = "scandhaba_just_placed:";
 
 /**
- * Temporary sessionStorage handoff from Screen 2 (Review) to the Screen 3 stub.
- * TODO (M9): Replace this with live GET /api/public/session polling on Screen 3.
+ * Sets a tiny one-time flag right after placing an order so Screen 3 displays
+ * the dismissible "Order #X placed" banner using the latest order_no from the API.
  */
-export interface PlacedOrderSnapshot {
-  order_no: number;
-  status: OrderStatus;
-  total_paise: number;
-  placedAt: string;
-}
-
-const KEY_PREFIX = "scandhaba_last_order:";
-
-export function savePlacedOrderSnapshot(
-  slug: string,
-  snapshot: PlacedOrderSnapshot
-): void {
+export function markJustPlacedOrder(slug: string): void {
   try {
-    window.sessionStorage.setItem(
-      `${KEY_PREFIX}${slug}`,
-      JSON.stringify(snapshot)
-    );
+    window.sessionStorage.setItem(`${JUST_PLACED_PREFIX}${slug}`, "1");
   } catch {
     // Ignore storage errors (private mode).
   }
 }
 
-export function loadPlacedOrderSnapshot(
-  slug: string
-): PlacedOrderSnapshot | null {
+/**
+ * Reads and immediately clears the one-time "just placed" flag.
+ */
+export function consumeJustPlacedOrder(slug: string): boolean {
   try {
-    const raw = window.sessionStorage.getItem(`${KEY_PREFIX}${slug}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PlacedOrderSnapshot>;
-    if (
-      typeof parsed.order_no !== "number" ||
-      typeof parsed.status !== "string" ||
-      typeof parsed.total_paise !== "number" ||
-      typeof parsed.placedAt !== "string"
-    ) {
-      return null;
+    const key = `${JUST_PLACED_PREFIX}${slug}`;
+    const value = window.sessionStorage.getItem(key);
+    if (value) {
+      window.sessionStorage.removeItem(key);
+      return true;
     }
-    return {
-      order_no: parsed.order_no,
-      status: parsed.status as OrderStatus,
-      total_paise: parsed.total_paise,
-      placedAt: parsed.placedAt,
-    };
+    return false;
   } catch {
-    return null;
+    return false;
   }
 }
 

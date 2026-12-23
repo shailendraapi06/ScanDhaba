@@ -99,3 +99,15 @@ Four `SECURITY DEFINER` PL/pgSQL functions (`SET search_path = public, pg_temp`)
 | `admin_close_session(p_session_id, p_force, p_reason)` | Normal close checks `ORDERS_NOT_SERVED` → `PENDING_PAYMENT` → `NOT_PAID`. Force close rejects pending payments and records `closed_reason = 'forced'` (plus trimmed reason max 120 chars). Never deletes orders/payments | `NOT_FOUND`, `FORBIDDEN`, `ALREADY_CLOSED`, `ORDERS_NOT_SERVED`, `PENDING_PAYMENT`, `NOT_PAID` |
 
 **Verification checks:** Paste `supabase/tests/m8_checks.sql` into Supabase SQL Editor after running `007_admin_order_functions.sql` (wrapped in `BEGIN ... ROLLBACK`).
+
+---
+
+## 8. Customer UPI Claim Function (Migration 008 — M9)
+
+One `SECURITY DEFINER` PL/pgSQL function (`SET search_path = public, pg_temp`) added in `supabase/migrations/008_claim_upi_payment.sql`. Executable by `service_role` only (`PUBLIC`, `anon`, and `authenticated` revoked).
+
+| Function | Purpose | Error Codes |
+| --- | --- | --- |
+| `claim_upi_payment(p_slug, p_token)` | Validates active restaurant/table, locks open session (`FOR UPDATE`), verifies `online_payment_enabled` & non-empty `upi_id`, reads `session_summary.balance_paise`, reuses an existing `pending` `upi_online` claim (`already_pending: true`), blocks after 5 rejected `upi_online` claims, or inserts a new `pending` `upi_online` payment for full `balance_paise` (`created_by = NULL`). Never returns internal IDs | `INVALID_TABLE`, `NO_OPEN_SESSION`, `ONLINE_PAYMENT_DISABLED`, `NOTHING_DUE`, `TOO_MANY_CLAIMS` |
+
+**Verification checks:** Paste `supabase/tests/m9_checks.sql` into Supabase SQL Editor after running `008_claim_upi_payment.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/payment-notes.md` for full contract and phone testing checklist.

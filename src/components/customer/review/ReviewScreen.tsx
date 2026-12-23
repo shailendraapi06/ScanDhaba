@@ -21,8 +21,8 @@ import { useCart } from "@/components/customer/CartProvider";
 import { submitPublicOrder } from "@/lib/customer/placeOrder";
 import {
   loadSavedContact,
+  markJustPlacedOrder,
   saveCustomerContact,
-  savePlacedOrderSnapshot,
 } from "@/lib/customer/orderResult";
 import { customerPhoneSchema } from "@/lib/validation/public";
 import { OrderingPausedBanner } from "@/components/customer/Banners";
@@ -264,12 +264,7 @@ export function ReviewScreen({ slug }: { slug: string }) {
 
       if (outcome.ok) {
         cart.clearCart();
-        savePlacedOrderSnapshot(slug, {
-          order_no: outcome.data.order_no,
-          status: outcome.data.status,
-          total_paise: outcome.data.total_paise,
-          placedAt: new Date().toISOString(),
-        });
+        markJustPlacedOrder(slug);
         router.replace(customerStatusHref(slug, resolvedToken));
         return;
       }

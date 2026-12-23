@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { StatusStub } from "@/components/customer/review/StatusStub";
+import { StatusScreen } from "@/components/customer/status/StatusScreen";
 
 async function StatusContent({
   params,
@@ -15,7 +15,7 @@ async function StatusContent({
         </main>
       }
     >
-      <StatusStub slug={slug} />
+      <StatusScreen slug={slug} />
     </Suspense>
   );
 }

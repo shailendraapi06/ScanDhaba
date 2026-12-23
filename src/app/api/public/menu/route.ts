@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { publicMenuQuerySchema } from "@/lib/validation/public";
+import { resolvePublicTable } from "@/lib/public/resolveTable";
 import type {
   PublicCategory,
   PublicErrorResponse,
@@ -29,58 +29,20 @@ function invalidTableResponse() {
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const parsed = publicMenuQuerySchema.safeParse({
-    slug: searchParams.get("slug") ?? "",
-    t: searchParams.get("t") ?? "",
-  });
-
-  if (!parsed.success) {
-    return invalidTableResponse();
-  }
-
-  const { slug, t } = parsed.data;
 
   try {
     const supabase = createSupabaseServiceClient();
+    const resolved = await resolvePublicTable(
+      supabase,
+      searchParams.get("slug"),
+      searchParams.get("t")
+    );
 
-    const { data: restaurant, error: restaurantErr } = await supabase
-      .from("restaurants")
-      .select("id, name, slug, logo_url")
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (restaurantErr) {
-      console.error("Public menu restaurant lookup error:", restaurantErr.code);
-      return NextResponse.json(
-        { error: "SERVER_ERROR" } satisfies PublicErrorResponse,
-        { status: 500, headers: NO_STORE_HEADERS }
-      );
-    }
-
-    if (!restaurant) {
+    if (!resolved) {
       return invalidTableResponse();
     }
 
-    const { data: table, error: tableErr } = await supabase
-      .from("restaurant_tables")
-      .select("id, label")
-      .eq("restaurant_id", restaurant.id)
-      .eq("qr_token", t)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (tableErr) {
-      console.error("Public menu table lookup error:", tableErr.code);
-      return NextResponse.json(
-        { error: "SERVER_ERROR" } satisfies PublicErrorResponse,
-        { status: 500, headers: NO_STORE_HEADERS }
-      );
-    }
-
-    if (!table) {
-      return invalidTableResponse();
-    }
+    const { restaurant, table } = resolved;
 
     const [settingsRes, categoriesRes, itemsRes, sessionRes] = await Promise.all([
       supabase
@@ -173,12 +135,12 @@ export async function GET(request: NextRequest) {
 
     const payload: PublicMenuResponse = {
       restaurant: {
-        name: restaurant.name as string,
-        slug: restaurant.slug as string,
-        logo_url: (restaurant.logo_url as string | null) ?? null,
+        name: restaurant.name,
+        slug: restaurant.slug,
+        logo_url: restaurant.logo_url,
       },
       table: {
-        label: table.label as string,
+        label: table.label,
       },
       settings,
       categories,
