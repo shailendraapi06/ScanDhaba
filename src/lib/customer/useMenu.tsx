@@ -79,6 +79,29 @@ export function MenuProvider({
           return { ok: false, kind: "invalid_table" };
         }
 
+        if (response.status === 429) {
+          let retrySeconds = 15;
+          try {
+            const errBody = (await response.json()) as {
+              retry_after_seconds?: unknown;
+            };
+            if (
+              typeof errBody.retry_after_seconds === "number" &&
+              Number.isFinite(errBody.retry_after_seconds)
+            ) {
+              retrySeconds = Math.max(15, Math.ceil(errBody.retry_after_seconds));
+            }
+          } catch {
+            // Ignore malformed body; keep minimum 15s hint.
+          }
+          const message = `Please wait ${retrySeconds} seconds and try again.`;
+          // Keep showing last loaded menu data if available.
+          if (!options?.silent && loadedTokenRef.current !== activeToken) {
+            setState({ status: "error", message });
+          }
+          return { ok: false, kind: "error", message };
+        }
+
         if (!response.ok) {
           const message =
             "Could not load the menu right now. Please try again.";

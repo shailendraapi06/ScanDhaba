@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { CartProvider } from "@/components/customer/CartProvider";
 import { MenuProvider } from "@/lib/customer/useMenu";
 import { MenuSkeleton } from "@/components/customer/StateScreens";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 async function CustomerProvidersShell({
   params,

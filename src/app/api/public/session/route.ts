@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { resolvePublicTable } from "@/lib/public/resolveTable";
 import { buildUpiPayLink } from "@/lib/payments/upiLink";
+import { publicMenuQuerySchema } from "@/lib/validation/public";
+import {
+  enforceRateLimits,
+  getClientIp,
+  rateLimitedResponse,
+} from "@/lib/rateLimit";
+import { RATE_LIMITS } from "@/lib/rateLimitConfig";
 import type { PaymentMethod } from "@/lib/status";
 import type {
   PublicActiveSession,
@@ -29,18 +36,37 @@ function invalidTableResponse() {
  *
  * Never returns qr_token, restaurant_id, table_id, session_id, order IDs, payment IDs,
  * or individual payment amounts. Never logs the token.
- *
- * TODO (M10): Add IP and token-based rate limiting before production launch.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  const parsedQuery = publicMenuQuerySchema.safeParse({
+    slug: searchParams.get("slug"),
+    t: searchParams.get("t"),
+  });
+
+  const ip = getClientIp(request);
+  const checks = parsedQuery.success
+    ? [
+        { rule: RATE_LIMITS.sessionToken, value: parsedQuery.data.t },
+        { rule: RATE_LIMITS.sessionIp, value: ip },
+      ]
+    : [{ rule: RATE_LIMITS.sessionIp, value: ip }];
+
+  const limitResult = await enforceRateLimits(checks);
+  if (!limitResult.allowed) {
+    return rateLimitedResponse(limitResult.retryAfterSeconds);
+  }
+
+  if (!parsedQuery.success) {
+    return invalidTableResponse();
+  }
 
   try {
     const supabase = createSupabaseServiceClient();
     const resolved = await resolvePublicTable(
       supabase,
-      searchParams.get("slug"),
-      searchParams.get("t")
+      parsedQuery.data.slug,
+      parsedQuery.data.t
     );
 
     if (!resolved) {

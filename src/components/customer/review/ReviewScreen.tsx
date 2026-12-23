@@ -300,6 +300,14 @@ export function ReviewScreen({ slug }: { slug: string }) {
           });
           return;
         }
+        case "RATE_LIMITED": {
+          setReviewError({
+            kind: "generic",
+            message:
+              "You are placing orders too quickly. Please wait a minute and try again.",
+          });
+          return;
+        }
         case "EMPTY_ORDER":
         case "TOO_MANY_LINES":
         case "INVALID_QUANTITY":

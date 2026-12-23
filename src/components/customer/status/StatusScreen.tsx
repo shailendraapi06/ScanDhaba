@@ -342,6 +342,15 @@ export function StatusScreen({ slug }: { slug: string }) {
           orders={data.session.orders}
           changedOrderNos={changedOrderNos}
         />
+
+        <footer className="pb-2 pt-2 text-center">
+          <Link
+            href="/privacy"
+            className="text-xs text-on-surface-variant underline-offset-2 hover:text-on-surface hover:underline"
+          >
+            Privacy
+          </Link>
+        </footer>
       </main>
 
       {/* Sticky Bottom Thumb-Zone Action */}

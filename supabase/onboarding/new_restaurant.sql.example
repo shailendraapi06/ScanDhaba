@@ -1,0 +1,123 @@
+-- =============================================================================
+-- ScanDhaba Onboarding Template: Add a New Restaurant (Production or Staging)
+--
+-- HOW TO USE:
+--   1. First create the owner's Auth user in Supabase Dashboard:
+--      Authentication -> Users -> Add user (email + strong password, auto-confirm ON).
+--   2. Copy this file locally (do NOT commit real emails or phones to git).
+--   3. Replace the values inside the v_* variables in the DECLARE block below.
+--   4. Paste and run once in Supabase SQL Editor. Safe to re-run (idempotent).
+--
+-- Note: Do NOT run 005_seed_demo.sql in production.
+-- =============================================================================
+
+DO $$
+DECLARE
+  -- ====== EDIT THESE VALUES BEFORE RUNNING ======
+  v_name          text    := 'YOUR RESTAURANT NAME';
+  v_slug          text    := 'your-restaurant-slug';   -- lowercase, numbers, hyphens only
+  v_owner_email   text    := 'owner@example.com';      -- MUST already exist in auth.users
+  v_phone         text    := NULL;                     -- optional, e.g. '+91 9876543210'
+  v_table_count   integer := 10;                       -- creates Table 1 .. Table N
+  -- ==============================================
+
+  v_user_id       uuid;
+  v_restaurant_id uuid;
+  v_created_tables integer := 0;
+  v_created_cats   integer := 0;
+  v_i              integer;
+  v_label          text;
+  v_cat_name       text;
+  v_categories     text[] := ARRAY[
+    'Starters',
+    'Main Course',
+    'Breads',
+    'Rice',
+    'Drinks',
+    'Desserts'
+  ];
+BEGIN
+  -- 1. Validate inputs.
+  v_name := btrim(v_name);
+  v_slug := lower(btrim(v_slug));
+  v_owner_email := lower(btrim(v_owner_email));
+
+  IF v_name = '' OR char_length(v_name) > 80 THEN
+    RAISE EXCEPTION 'Invalid restaurant name (1..80 chars).';
+  END IF;
+
+  IF v_slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$' OR char_length(v_slug) > 60 THEN
+    RAISE EXCEPTION 'Invalid slug "%" — use lowercase letters, numbers, and single hyphens only (max 60 chars).', v_slug;
+  END IF;
+
+  IF v_table_count IS NULL OR v_table_count < 1 OR v_table_count > 100 THEN
+    RAISE EXCEPTION 'Invalid table count % (must be 1..100).', v_table_count;
+  END IF;
+
+  -- 2. Look up existing Auth user by email.
+  SELECT id INTO v_user_id
+  FROM auth.users
+  WHERE lower(email) = v_owner_email
+  LIMIT 1;
+
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Auth user with email "%" not found. Create the user in Authentication -> Users first.', v_owner_email;
+  END IF;
+
+  -- 3. Insert restaurant (or reuse existing row by slug).
+  -- Note: the trigger trg_restaurants_create_settings auto-creates restaurant_settings.
+  SELECT id INTO v_restaurant_id
+  FROM public.restaurants
+  WHERE slug = v_slug;
+
+  IF v_restaurant_id IS NULL THEN
+    INSERT INTO public.restaurants (name, slug, phone, is_active)
+    VALUES (v_name, v_slug, NULLIF(btrim(COALESCE(v_phone, '')), ''), true)
+    RETURNING id INTO v_restaurant_id;
+    RAISE NOTICE 'Created restaurant "%" (slug: %, id: %).', v_name, v_slug, v_restaurant_id;
+  ELSE
+    RAISE NOTICE 'Restaurant with slug "%" already exists (id: %) — keeping existing record.', v_slug, v_restaurant_id;
+  END IF;
+
+  -- 4. Link owner in restaurant_members (idempotent).
+  INSERT INTO public.restaurant_members (restaurant_id, user_id, role)
+  VALUES (v_restaurant_id, v_user_id, 'owner')
+  ON CONFLICT (restaurant_id, user_id) DO NOTHING;
+
+  IF FOUND THEN
+    RAISE NOTICE 'Linked % as owner of "%".', v_owner_email, v_slug;
+  ELSE
+    RAISE NOTICE '% is already linked to "%".', v_owner_email, v_slug;
+  END IF;
+
+  -- 5. Create Table 1 .. Table N with random 128-bit qr_tokens (skip existing labels).
+  FOR v_i IN 1..v_table_count LOOP
+    v_label := 'Table ' || v_i::text;
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.restaurant_tables
+      WHERE restaurant_id = v_restaurant_id
+        AND lower(label) = lower(v_label)
+    ) THEN
+      INSERT INTO public.restaurant_tables (restaurant_id, label, sort_order, is_active)
+      VALUES (v_restaurant_id, v_label, v_i, true);
+      v_created_tables := v_created_tables + 1;
+    END IF;
+  END LOOP;
+  RAISE NOTICE 'Tables created: % (total requested: %).', v_created_tables, v_table_count;
+
+  -- 6. Create default menu categories (no menu items).
+  FOR v_i IN 1..array_length(v_categories, 1) LOOP
+    v_cat_name := v_categories[v_i];
+    INSERT INTO public.menu_categories (restaurant_id, name, sort_order)
+    VALUES (v_restaurant_id, v_cat_name, v_i)
+    ON CONFLICT (restaurant_id, name) DO NOTHING;
+    IF FOUND THEN
+      v_created_cats := v_created_cats + 1;
+    END IF;
+  END LOOP;
+  RAISE NOTICE 'Default categories created: % (no menu items added).', v_created_cats;
+
+  RAISE NOTICE 'DONE! Owner can now log in at /admin/login and configure Settings, Menu, and QR Codes.';
+END;
+$$;

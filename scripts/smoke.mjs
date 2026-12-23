@@ -1,0 +1,222 @@
+/**
+ * ScanDhaba Smoke Test Script (plain Node 18+, zero dependencies).
+ *
+ * Usage:
+ *   SMOKE_BASE_URL=https://your-app.vercel.app \
+ *   SMOKE_SLUG=your-restaurant-slug \
+ *   SMOKE_TOKEN=your-valid-table-qr-token \
+ *   npm run smoke
+ *
+ * Optional:
+ *   SMOKE_RATE_TEST=1   # Sends 12 rapid invalid POSTs to /api/public/orders and checks for 429.
+ *                       # Note: temporarily consumes rate-limit budget for that token/IP.
+ */
+
+const baseUrl = (process.env.SMOKE_BASE_URL ?? "").trim().replace(/\/+$/, "");
+const slug = (process.env.SMOKE_SLUG ?? "").trim();
+const token = (process.env.SMOKE_TOKEN ?? "").trim();
+const runRateTest = process.env.SMOKE_RATE_TEST === "1";
+
+if (!baseUrl || !slug || !token) {
+  console.error(
+    "Missing required env vars. Set SMOKE_BASE_URL, SMOKE_SLUG, and SMOKE_TOKEN."
+  );
+  process.exit(1);
+}
+
+let passed = 0;
+let failed = 0;
+
+function report(ok, name, detail = "") {
+  if (ok) {
+    passed += 1;
+    console.log(`PASS: ${name}${detail ? ` (${detail})` : ""}`);
+  } else {
+    failed += 1;
+    console.error(`FAIL: ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+function hasForbiddenKeys(obj) {
+  const forbidden = new Set(["qr_token", "restaurant_id", "table_id"]);
+  const found = [];
+
+  function walk(node, path) {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      node.forEach((item, idx) => walk(item, `${path}[${idx}]`));
+      return;
+    }
+    for (const [k, v] of Object.entries(node)) {
+      if (forbidden.has(k)) {
+        found.push(`${path}.${k}`);
+      }
+      walk(v, `${path}.${k}`);
+    }
+  }
+
+  walk(obj, "$");
+  return found;
+}
+
+async function run() {
+  // 1. /api/health returns ok: true + security headers present.
+  {
+    const res = await fetch(`${baseUrl}/api/health`);
+    const body = await res.json().catch(() => null);
+    report(res.status === 200 && body?.ok === true, "GET /api/health returns ok", `HTTP ${res.status}`);
+
+    const nosniff = res.headers.get("x-content-type-options");
+    const referrer = res.headers.get("referrer-policy");
+    const frame = res.headers.get("x-frame-options");
+    const perms = res.headers.get("permissions-policy");
+    report(
+      nosniff === "nosniff" &&
+        referrer === "strict-origin-when-cross-origin" &&
+        frame === "DENY" &&
+        Boolean(perms),
+      "Security headers present on /api/health",
+      `nosniff=${nosniff}, xfo=${frame}, rp=${referrer}`
+    );
+  }
+
+  // 2. GET /api/public/menu with valid token returns categories & items, no forbidden keys.
+  {
+    const res = await fetch(
+      `${baseUrl}/api/public/menu?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(token)}`
+    );
+    const body = await res.json().catch(() => null);
+    const badKeys = body ? hasForbiddenKeys(body) : [];
+    report(
+      res.status === 200 &&
+        Array.isArray(body?.categories) &&
+        Array.isArray(body?.items),
+      "GET /api/public/menu valid token returns categories & items",
+      `HTTP ${res.status}`
+    );
+    report(
+      badKeys.length === 0,
+      "GET /api/public/menu hides qr_token, restaurant_id, table_id",
+      badKeys.length > 0 ? `found: ${badKeys.join(", ")}` : "clean"
+    );
+    report(
+      (res.headers.get("cache-control") ?? "").includes("no-store"),
+      "GET /api/public/menu sets Cache-Control: no-store"
+    );
+  }
+
+  // 3. GET /api/public/menu with wrong token returns 404 INVALID_TABLE.
+  {
+    const fakeToken = "0".repeat(32);
+    const res = await fetch(
+      `${baseUrl}/api/public/menu?slug=${encodeURIComponent(slug)}&t=${fakeToken}`
+    );
+    const body = await res.json().catch(() => null);
+    report(
+      res.status === 404 && body?.error === "INVALID_TABLE",
+      "GET /api/public/menu wrong token returns 404 INVALID_TABLE",
+      `HTTP ${res.status} ${JSON.stringify(body)}`
+    );
+  }
+
+  // 4. GET /api/public/session with valid token returns 200.
+  {
+    const res = await fetch(
+      `${baseUrl}/api/public/session?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(token)}`
+    );
+    const body = await res.json().catch(() => null);
+    const badKeys = body ? hasForbiddenKeys(body) : [];
+    report(
+      res.status === 200 && badKeys.length === 0,
+      "GET /api/public/session returns 200 with no forbidden keys",
+      `HTTP ${res.status}`
+    );
+  }
+
+  // 5. POST /api/public/orders with empty items returns 400.
+  {
+    const res = await fetch(`${baseUrl}/api/public/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, t: token, items: [] }),
+    });
+    report(
+      res.status === 400,
+      "POST /api/public/orders empty items returns 400",
+      `HTTP ${res.status}`
+    );
+  }
+
+  // 6. POST /api/public/orders with quantity 0 and 21 returns 400.
+  const dummyId = "00000000-0000-4000-8000-000000000000";
+  for (const qty of [0, 21]) {
+    const res = await fetch(`${baseUrl}/api/public/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug,
+        t: token,
+        items: [{ menu_item_id: dummyId, quantity: qty }],
+      }),
+    });
+    report(
+      res.status === 400,
+      `POST /api/public/orders quantity=${qty} returns 400`,
+      `HTTP ${res.status}`
+    );
+  }
+
+  // 7. Oversized body is rejected with 413.
+  {
+    const huge = JSON.stringify({
+      slug,
+      t: token,
+      note: "x".repeat(25 * 1024),
+      items: [],
+    });
+    const res = await fetch(`${baseUrl}/api/public/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: huge,
+    });
+    report(
+      res.status === 413,
+      "POST /api/public/orders oversized body rejected (413)",
+      `HTTP ${res.status}`
+    );
+  }
+
+  // 8. Optional rate-limit burst test (12 rapid invalid POSTs -> expects 429).
+  if (runRateTest) {
+    let saw429 = false;
+    for (let i = 0; i < 12; i += 1) {
+      const res = await fetch(`${baseUrl}/api/public/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          t: token,
+          items: [{ menu_item_id: dummyId, quantity: 1 }],
+        }),
+      });
+      if (res.status === 429) {
+        saw429 = true;
+        break;
+      }
+    }
+    report(
+      saw429,
+      "Rate limit burst (SMOKE_RATE_TEST=1) eventually returns 429"
+    );
+  } else {
+    console.log("SKIP: Rate limit burst test (set SMOKE_RATE_TEST=1 to enable)");
+  }
+
+  console.log(`\nSMOKE SUMMARY: ${passed} PASSED, ${failed} FAILED`);
+  if (failed > 0) process.exit(1);
+}
+
+run().catch((err) => {
+  console.error("Smoke test error:", err?.message ?? err);
+  process.exit(1);
+});

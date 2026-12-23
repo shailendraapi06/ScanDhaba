@@ -1,6 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { upiClaimBodySchema } from "@/lib/validation/public";
+import {
+  enforceRateLimits,
+  getClientIp,
+  rateLimitedResponse,
+} from "@/lib/rateLimit";
+import { RATE_LIMITS } from "@/lib/rateLimitConfig";
 import type { ClaimUpiPaymentResult } from "@/types/database";
 import type {
   ClaimUpiResponse,
@@ -21,8 +27,6 @@ function errorJson(code: PublicErrorCode, status: number) {
  * Records a customer's "I have paid" claim for the full current balance via
  * public.claim_upi_payment() (server-only service-role client).
  * Never accepts any amount from the browser. Never logs the token.
- *
- * TODO (M10): Add IP and token-based rate limiting before production launch.
  */
 export async function POST(request: NextRequest) {
   const contentType = request.headers.get("content-type") ?? "";
@@ -57,11 +61,27 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = upiClaimBodySchema.safeParse(jsonBody);
+  const ip = getClientIp(request);
+
   if (!parsed.success) {
+    const limitResult = await enforceRateLimits([
+      { rule: RATE_LIMITS.upiClaimIp, value: ip },
+    ]);
+    if (!limitResult.allowed) {
+      return rateLimitedResponse(limitResult.retryAfterSeconds);
+    }
     return errorJson("INVALID_REQUEST", 400);
   }
 
   const { slug, t } = parsed.data;
+
+  const limitResult = await enforceRateLimits([
+    { rule: RATE_LIMITS.upiClaimToken, value: t },
+    { rule: RATE_LIMITS.upiClaimIp, value: ip },
+  ]);
+  if (!limitResult.allowed) {
+    return rateLimitedResponse(limitResult.retryAfterSeconds);
+  }
 
   try {
     const supabase = createSupabaseServiceClient();

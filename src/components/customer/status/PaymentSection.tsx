@@ -111,6 +111,11 @@ export function PaymentSection({
       return;
     }
 
+    if (result.code === "RATE_LIMITED") {
+      setClaimError("Please wait a moment and try again.");
+      return;
+    }
+
     if (result.code === "NOTHING_DUE" || result.code === "NO_OPEN_SESSION") {
       await onClaimSuccess();
       return;

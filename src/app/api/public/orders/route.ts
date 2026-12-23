@@ -4,6 +4,12 @@ import {
   CART_MAX_QTY,
   placeOrderBodySchema,
 } from "@/lib/validation/public";
+import {
+  enforceRateLimits,
+  getClientIp,
+  rateLimitedResponse,
+} from "@/lib/rateLimit";
+import { RATE_LIMITS } from "@/lib/rateLimitConfig";
 import type { PlaceOrderResult } from "@/types/database";
 import type {
   PlaceOrderResponse,
@@ -39,11 +45,9 @@ function parseUnavailableIds(detail: unknown): string[] {
 
 /**
  * POST /api/public/orders
- * Validates input, merges duplicate menu_item_id lines, executes public.place_order()
- * atomically using the server-only service-role client, and returns the created order
- * summary plus session billing summary (never returning internal IDs or secrets).
- *
- * TODO (M10): Add IP and token-based rate limiting and abuse protection before production launch.
+ * Validates input, checks rate limits, merges duplicate menu_item_id lines, executes
+ * public.place_order() atomically using the server-only service-role client, and returns
+ * the created order summary plus session billing summary (never returning internal IDs or secrets).
  */
 export async function POST(request: NextRequest) {
   const contentType = request.headers.get("content-type") ?? "";
@@ -78,11 +82,27 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = placeOrderBodySchema.safeParse(jsonBody);
+  const ip = getClientIp(request);
+
   if (!parsed.success) {
+    const limitResult = await enforceRateLimits([
+      { rule: RATE_LIMITS.ordersIp, value: ip },
+    ]);
+    if (!limitResult.allowed) {
+      return rateLimitedResponse(limitResult.retryAfterSeconds);
+    }
     return errorJson("INVALID_REQUEST", 400);
   }
 
   const { slug, t, items, note, customer_name, customer_phone } = parsed.data;
+
+  const limitResult = await enforceRateLimits([
+    { rule: RATE_LIMITS.ordersToken, value: t },
+    { rule: RATE_LIMITS.ordersIp, value: ip },
+  ]);
+  if (!limitResult.allowed) {
+    return rateLimitedResponse(limitResult.retryAfterSeconds);
+  }
 
   // Merge duplicate menu_item_id lines server-side (sum quantity, keep first non-empty note).
   const mergedMap = new Map<

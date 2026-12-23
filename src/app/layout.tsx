@@ -17,7 +17,10 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "ScanDhaba",
+  title: {
+    default: "ScanDhaba",
+    template: "%s · ScanDhaba",
+  },
   description: "QR table ordering for local restaurants",
 };
 

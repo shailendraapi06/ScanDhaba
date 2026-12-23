@@ -221,3 +221,9 @@ export type ClaimUpiPaymentErrorCode =
   | "ONLINE_PAYMENT_DISABLED"
   | "NOTHING_DUE"
   | "TOO_MANY_CLAIMS";
+
+export interface CheckRateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  retry_after_seconds: number;
+}

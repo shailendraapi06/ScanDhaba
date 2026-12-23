@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getStoredToken, saveStoredToken } from "@/lib/customer/token";
 import { customerMenuHref } from "@/lib/customer/links";
@@ -239,6 +240,15 @@ export function MenuApp({ slug }: { slug: string }) {
             />
           ))
         )}
+
+        <footer className="pb-2 pt-4 text-center">
+          <Link
+            href="/privacy"
+            className="text-xs text-on-surface-variant underline-offset-2 hover:text-on-surface hover:underline"
+          >
+            Privacy
+          </Link>
+        </footer>
       </main>
 
       {/* Sticky Bottom Cart Bar (hidden when empty or paused) */}

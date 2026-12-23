@@ -35,6 +35,7 @@ Rules:
 - **Customer app is PUBLIC (no login)** and talks only to Next.js route handlers under `/api/public/*`, which use the Supabase service-role key on the server only. The browser never gets direct database access for customers.
 - **Customer code never imports the browser Supabase client; it only calls `/api/public/*`.**
 - **The UPI id is returned only by `/api/public/session` inside the `upi` object; never from any other public endpoint.**
+- **Public write endpoints must always be rate limited through `src/lib/rateLimit.ts`.**
 - **Admin app** uses Supabase Auth login and the Supabase client with the admin's session (protected by Row Level Security).
 - **Admin pages must only use the session-bound Supabase clients; the service-role client is for `src/app/api/public/*` and webhooks only.**
 - **Admin order changes go through the `admin_*` database functions only; never update `orders`, `payments` or `table_sessions` status directly from the UI.**
@@ -107,3 +108,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M7 Review and place order: done
 - M8 Admin orders: done (migration 007 + m8_checks.sql)
 - M9 Customer status and pay: done (migration 008 + m9_checks.sql)
+- M10a Hardening and launch prep: done (migration 009 + m10_checks.sql)

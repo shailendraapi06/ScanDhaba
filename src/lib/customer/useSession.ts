@@ -28,6 +28,7 @@ export function useSession(slug: string, token: string | null) {
   const seqRef = useRef(0);
   const hasDataRef = useRef(false);
   const backoffRef = useRef(false);
+  const backoffDelayMsRef = useRef(POLL_BACKOFF_MS);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unmountedRef = useRef(false);
 
@@ -66,8 +67,35 @@ export function useSession(slug: string, token: string | null) {
           return;
         }
 
+        if (response.status === 429) {
+          let retrySeconds = 15;
+          try {
+            const errBody = (await response.json()) as {
+              retry_after_seconds?: unknown;
+            };
+            if (
+              typeof errBody.retry_after_seconds === "number" &&
+              Number.isFinite(errBody.retry_after_seconds)
+            ) {
+              retrySeconds = Math.max(15, Math.ceil(errBody.retry_after_seconds));
+            }
+          } catch {
+            // Keep default 15s backoff.
+          }
+          backoffRef.current = true;
+          backoffDelayMsRef.current = retrySeconds * 1000;
+          if (!hasDataRef.current) {
+            setState({
+              status: "error",
+              message: "Please wait a moment and try again.",
+            });
+          }
+          return;
+        }
+
         if (!response.ok) {
           backoffRef.current = true;
+          backoffDelayMsRef.current = POLL_BACKOFF_MS;
           if (hasDataRef.current) {
             setIsReconnecting(true);
           } else {
@@ -84,6 +112,7 @@ export function useSession(slug: string, token: string | null) {
 
         hasDataRef.current = true;
         backoffRef.current = false;
+        backoffDelayMsRef.current = POLL_BACKOFF_MS;
         setIsReconnecting(false);
         if (data.session) {
           setHadSessionOnce(true);
@@ -115,7 +144,9 @@ export function useSession(slug: string, token: string | null) {
     if (!token || unmountedRef.current) return;
     if (document.visibilityState !== "visible") return;
 
-    const delay = backoffRef.current ? POLL_BACKOFF_MS : POLL_NORMAL_MS;
+    const delay = backoffRef.current
+      ? Math.max(backoffDelayMsRef.current, POLL_BACKOFF_MS)
+      : POLL_NORMAL_MS;
     timerRef.current = setTimeout(() => {
       if (document.visibilityState === "visible") {
         void fetchOnce().finally(() => {

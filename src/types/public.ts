@@ -158,6 +158,7 @@ export type PublicErrorCode =
   | "ONLINE_PAYMENT_DISABLED"
   | "NOTHING_DUE"
   | "TOO_MANY_CLAIMS"
+  | "RATE_LIMITED"
   | "INVALID_REQUEST"
   | "PAYLOAD_TOO_LARGE"
   | "SERVER_ERROR";
@@ -165,4 +166,5 @@ export type PublicErrorCode =
 export interface PublicErrorResponse {
   error: PublicErrorCode;
   item_ids?: string[];
+  retry_after_seconds?: number;
 }

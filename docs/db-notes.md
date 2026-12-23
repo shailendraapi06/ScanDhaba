@@ -111,3 +111,14 @@ One `SECURITY DEFINER` PL/pgSQL function (`SET search_path = public, pg_temp`) a
 | `claim_upi_payment(p_slug, p_token)` | Validates active restaurant/table, locks open session (`FOR UPDATE`), verifies `online_payment_enabled` & non-empty `upi_id`, reads `session_summary.balance_paise`, reuses an existing `pending` `upi_online` claim (`already_pending: true`), blocks after 5 rejected `upi_online` claims, or inserts a new `pending` `upi_online` payment for full `balance_paise` (`created_by = NULL`). Never returns internal IDs | `INVALID_TABLE`, `NO_OPEN_SESSION`, `ONLINE_PAYMENT_DISABLED`, `NOTHING_DUE`, `TOO_MANY_CLAIMS` |
 
 **Verification checks:** Paste `supabase/tests/m9_checks.sql` into Supabase SQL Editor after running `008_claim_upi_payment.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/payment-notes.md` for full contract and phone testing checklist.
+
+---
+
+## 9. Rate Limits Table & Function (Migration 009 — M10a)
+
+Added in `supabase/migrations/009_rate_limits.sql`.
+
+- **Table `public.rate_limits`:** `(bucket_key, window_start)` primary key, `hit_count integer`. RLS enabled with **no policies**; all privileges revoked from `PUBLIC`, `anon`, and `authenticated`. Only `service_role` and `postgres` access it.
+- **Function `check_rate_limit(p_key, p_limit, p_window_seconds)`:** `SECURITY DEFINER`, `SET search_path = public, pg_temp`, executable by `service_role` only. Fixed-window atomic `INSERT ... ON CONFLICT DO UPDATE RETURNING hit_count`. Returns `{ allowed, remaining, retry_after_seconds }`. Validates inputs (`INVALID_INPUT`). Prunes buckets older than 1 day on ~1 in 200 calls.
+
+**Verification checks:** Paste `supabase/tests/m10_checks.sql` into Supabase SQL Editor after running `009_rate_limits.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/rate-limit-notes.md`.
