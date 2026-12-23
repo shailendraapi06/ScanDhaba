@@ -84,3 +84,18 @@ Run each file once, in this exact order, on an empty Supabase project:
 6. **Extra `place_order` validations & error codes:** Added `EMPTY_ORDER`, `TOO_MANY_LINES`, `INVALID_QUANTITY` (strict JSON integer 1..20), string length caps (order note 300, line note 120, name 60, phone 20), and `SELECT ... FOR UPDATE` on `restaurant_settings` to guarantee race-free `order_no` assignment.
 7. **Seed Data:** `005_seed_demo.sql` seeds both `demo-dhaba` and a second tenant `test-cafe` (per TRD §16 isolation testing).
 8. **Storage & `payments` grants:** Added explicit `menu-images` bucket limits (2 MB; webp/jpeg/png) and UUID-checked folder policies. Allowed `authenticated` INSERT/UPDATE on `payments` directly (status-transition enforcement will move behind `/api/admin/*` in later modules).
+
+---
+
+## 7. Admin Order Functions (Migration 007 — M8)
+
+Four `SECURITY DEFINER` PL/pgSQL functions (`SET search_path = public, pg_temp`) added in `supabase/migrations/007_admin_order_functions.sql`. Each checks `is_member(restaurant_id)` (`FORBIDDEN` otherwise) and locks `table_sessions` **before** `orders` or `payments` (`FOR UPDATE`). Executable by `authenticated` and `service_role` only (`PUBLIC` / `anon` revoked).
+
+| Function | Purpose | Error Codes |
+| --- | --- | --- |
+| `admin_set_order_status(p_order_id, p_new_status, p_expected_updated_at)` | Moves an order along TRD §7 transitions (`pending_approval → new \| cancelled`, `new → preparing \| cancelled`, `preparing → served \| cancelled`) with optional optimistic `updated_at` check | `NOT_FOUND`, `FORBIDDEN`, `SESSION_CLOSED`, `STALE`, `INVALID_STATUS`, `INVALID_TRANSITION` |
+| `admin_record_payment(p_session_id, p_amount_paise, p_method)` | Inserts a confirmed `cash` or `upi_counter` payment (partial allowed; blocks overpayment) and returns updated summary | `NOT_FOUND`, `FORBIDDEN`, `SESSION_CLOSED`, `INVALID_METHOD`, `INVALID_AMOUNT`, `NOTHING_DUE`, `AMOUNT_EXCEEDS_BALANCE` |
+| `admin_resolve_payment(p_payment_id, p_action)` | Confirms or rejects a `pending` `upi_online` customer claim (overpayment allowed on confirm) and returns updated summary | `NOT_FOUND`, `FORBIDDEN`, `INVALID_ACTION`, `SESSION_CLOSED`, `ALREADY_RESOLVED`, `INVALID_METHOD` |
+| `admin_close_session(p_session_id, p_force, p_reason)` | Normal close checks `ORDERS_NOT_SERVED` → `PENDING_PAYMENT` → `NOT_PAID`. Force close rejects pending payments and records `closed_reason = 'forced'` (plus trimmed reason max 120 chars). Never deletes orders/payments | `NOT_FOUND`, `FORBIDDEN`, `ALREADY_CLOSED`, `ORDERS_NOT_SERVED`, `PENDING_PAYMENT`, `NOT_PAID` |
+
+**Verification checks:** Paste `supabase/tests/m8_checks.sql` into Supabase SQL Editor after running `007_admin_order_functions.sql` (wrapped in `BEGIN ... ROLLBACK`).

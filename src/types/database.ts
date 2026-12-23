@@ -159,3 +159,53 @@ export type PlaceOrderErrorCode =
   | "TOO_MANY_LINES"
   | "INVALID_QUANTITY"
   | "ITEM_UNAVAILABLE";
+
+export type AdminOrderErrorCode =
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "STALE"
+  | "INVALID_STATUS"
+  | "INVALID_TRANSITION"
+  | "INVALID_METHOD"
+  | "INVALID_AMOUNT"
+  | "INVALID_ACTION"
+  | "SESSION_CLOSED"
+  | "AMOUNT_EXCEEDS_BALANCE"
+  | "NOTHING_DUE"
+  | "ORDERS_NOT_SERVED"
+  | "PENDING_PAYMENT"
+  | "NOT_PAID"
+  | "ALREADY_RESOLVED"
+  | "ALREADY_CLOSED"
+  | "INVALID_REQUEST"
+  | "UNKNOWN";
+
+export interface AdminSetOrderStatusResult {
+  order_id: string;
+  status: OrderStatus;
+  updated_at: string;
+}
+
+export interface AdminRecordPaymentResult {
+  payment_id: string;
+  bill_paise: number;
+  paid_paise: number;
+  balance_paise: number;
+  payment_status: PaymentState;
+}
+
+export interface AdminResolvePaymentResult {
+  payment_id: string;
+  status: PaymentStatus;
+  bill_paise: number;
+  paid_paise: number;
+  balance_paise: number;
+  payment_status: PaymentState;
+}
+
+export interface AdminCloseSessionResult {
+  session_id: string;
+  status: SessionStatus;
+  closed_reason: string;
+  closed_at: string;
+}

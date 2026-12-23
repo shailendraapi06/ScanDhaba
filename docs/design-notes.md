@@ -250,3 +250,13 @@ Tokens are configured in `src/app/globals.css` (Tailwind v4 `@theme inline` + CS
 - **Cooking Instructions & Contact:** Whole-order cooking instructions uses a 2-row `<textarea>` with `0/300` counter. Optional name/phone sits inside a collapsible card (collapsed by default) matching prompt §4 (mockup showed a single always-visible text input).
 - **Bill Summary:** Uses exact integer-paise `computePricing()` preview matching `public.place_order()`: Subtotal, optional Service charge (`> 0`), optional Tax (`Tax (X%)` or `Includes tax (X%)`), Total, helper note `"Final bill is confirmed when you place the order."`, and `"This will be added to your table's bill"` pill when a table session is already open.
 - **Status Stub (`/r/[slug]/status`):** Temporarily reads the `sessionStorage` snapshot saved on successful order placement to show `"Order #X placed"` + total + approval notice when `status === "pending_approval"`. Replaced by live polling/payment in M9.
+
+---
+
+## 11. M8 Implementation Notes (Admin Orders)
+
+- **Multi-order cards (TRD/prompt over mockup):** Each table card groups multiple chronological `OrderBlock`s with per-order status chips, line notes, order notes, next-step buttons (`Approve`/`Reject`, `Start Preparing`, `Mark Served`), and a `Cancel` action with confirmation. Cancelled orders render struck-through and muted.
+- **Pending UPI Claim:** Added `PendingPaymentChip` amber verification block with `Confirm` and `Reject` buttons right above orders whenever `has_pending_payment` is true.
+- **Mark as Paid Sheet:** Bottom sheet on phone (`rounded-t-[20px]`), centered modal on desktop (`lg+`). Includes method choice (`Cash` / `UPI at counter`) and editable rupee amount input prefilled with `balance_paise` (supports partial payments up to balance due).
+- **Close Table Dialog:** Always available in card footer. When blockers exist, explains them in plain language and provides a destructive `Close anyway` action with an optional reason field.
+- **Grid & Header:** `grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4`, live `ConnectionDot` (`Live` / `Reconnecting...`), `SoundControl` (`Enable sound` → mute/unmute bell), `Open for 4h+` badge for long-open tables, and `FilterChips` with counts.
