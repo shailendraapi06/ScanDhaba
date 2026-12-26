@@ -1,5 +1,7 @@
 # ScanDhaba — Launch & Acceptance Checklist
 
+> **Version 2:** For the complete V2 release verification checklist (V1 regression + F2–F7 + real devices + production verification), use **`docs/v2-release-checklist.md`**. Module M11 (custom cache wrapper) was intentionally skipped.
+
 Use this checklist before handing ScanDhaba to your first real restaurant pilot.
 
 ## 1. Core Acceptance Tests (TRD §16 + M10a Extensions)

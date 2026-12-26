@@ -36,7 +36,7 @@ async function QrContent() {
     return null;
   }
 
-  const tables = await fetchActiveTablesWithStatus(context.restaurant.id);
+  const tables = await fetchActiveTablesWithStatus();
 
   if (tables === null) {
     return (

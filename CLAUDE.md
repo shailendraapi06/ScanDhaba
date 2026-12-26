@@ -1,6 +1,6 @@
 # ScanDhaba — Project Instructions
 
-> **Source of truth:** `docs/` contains the PRD (`TableTap PRD Product Requirements Document.md`) and TRD (`TableTap TRD Technical Requirements Document.md`). They are the source of truth. If a prompt conflicts with them, follow the TRD and ask the user before deviating.
+> **Source of truth:** `docs/` contains the V2 PRD (`ScanDhaba V2 PRD Product Requirements Document.md`) and V2 TRD (`ScanDhaba V2 TRD Technical Requirements Document.md`). They are the source of truth. If a prompt conflicts with them, follow the TRD and ask the user before deviating.
 
 ## 1. Product Overview
 
@@ -116,3 +116,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M14 Bills: done (migration 011 + m14_checks.sql); M11 intentionally skipped
 - M15 History: done (migration 012 + m15_checks.sql); M11 intentionally skipped
 - M16 CSV export: done; M11 intentionally skipped
+- M17a V2 release preparation: done; M11 intentionally skipped

@@ -2,7 +2,7 @@
 
 Source of truth for visual implementation, extracted from the Google Stitch exports in `user_ui/` (customer) and `admin_ui/` (admin).
 
-> **Rule:** Never copy raw exported HTML blindly. Rebuild each screen as clean, reusable React + Tailwind components that match these designs. When design files conflict with generic defaults, the design files win for visual style; when they conflict with `docs/TableTap TRD Technical Requirements Document.md` on **behavior, data model, auth, or security**, the TRD wins (flag and confirm before deviating).
+> **Rule:** Never copy raw exported HTML blindly. Rebuild each screen as clean, reusable React + Tailwind components that match these designs. When design files conflict with generic defaults, the design files win for visual style; when they conflict with `docs/ScanDhaba V2 TRD Technical Requirements Document.md` on **behavior, data model, auth, or security**, the TRD wins (flag and confirm before deviating).
 
 ---
 

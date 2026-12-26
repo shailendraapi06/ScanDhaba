@@ -508,10 +508,16 @@ export async function removeTableAction(input: {
 
 /**
  * Helper to fetch sorted active tables with session flags (used by server page).
+ * Always verifies the logged-in admin and derives restaurant_id from membership.
  */
-export async function fetchActiveTablesWithStatus(
-  restaurantId: string
-): Promise<TableWithStatus[] | null> {
+export async function fetchActiveTablesWithStatus(): Promise<
+  TableWithStatus[] | null
+> {
+  const context = await getAdminContext();
+  if (!context.restaurant) {
+    return null;
+  }
+  const restaurantId = context.restaurant.id;
   const supabase = await createSupabaseServerClient();
 
   const [tablesResult, sessionsResult] = await Promise.all([

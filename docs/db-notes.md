@@ -2,7 +2,7 @@
 
 Plain-language reference for the Supabase PostgreSQL schema created in Module M2.
 
-> **Source of truth:** `docs/TableTap TRD Technical Requirements Document.md` (§4, §6, §7, §8, §9, §12). Never edit an already-applied migration — always add a new numbered migration instead.
+> **Source of truth:** `docs/ScanDhaba V2 TRD Technical Requirements Document.md` (§1.3, §6, §8, §9). Never edit an already-applied migration — always add a new numbered migration instead.
 
 ---
 

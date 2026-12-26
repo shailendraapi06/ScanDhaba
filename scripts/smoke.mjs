@@ -1,16 +1,26 @@
 /**
- * ScanDhaba Smoke Test Script (plain Node 18+, zero dependencies).
+ * ScanDhaba V2 Smoke Test Script (plain Node 18+, zero dependencies).
  *
- * Usage:
- *   SMOKE_BASE_URL=https://your-app.vercel.app \
- *   SMOKE_SLUG=your-restaurant-slug \
- *   SMOKE_TOKEN=your-valid-table-qr-token \
+ * IMPORTANT: Always pass env vars in your shell — never save them in a committed file.
+ *
+ * Local usage (with `npm run build && npm run start` running in another terminal):
+ *   SMOKE_BASE_URL=http://localhost:3000 \
+ *   SMOKE_SLUG=your-local-restaurant-slug \
+ *   SMOKE_TOKEN=your-valid-local-table-qr-token \
  *   npm run smoke
  *
- * Optional:
- *   SMOKE_RATE_TEST=1   # Sends 12 rapid invalid POSTs to /api/public/orders and checks for 429.
- *                       # Note: temporarily consumes rate-limit budget for that token/IP.
- *   SMOKE_GSTIN=...     # Optional restaurant GSTIN to verify it never leaks in / or /menu HTML.
+ * Production usage:
+ *   SMOKE_BASE_URL=https://your-production-domain.com \
+ *   SMOKE_SLUG=your-real-restaurant-slug \
+ *   SMOKE_TOKEN=your-valid-table-qr-token \
+ *   SMOKE_GSTIN=optional-real-gstin-to-check-no-leak \
+ *   npm run smoke
+ *
+ * Optional flags:
+ *   SMOKE_RATE_TEST=1   # Sends up to 12 rapid invalid POSTs to /api/public/orders and checks for 429.
+ *                       # WARNING: consumes the rate-limit budget for that token/IP (~10 min window).
+ *                       # Run only on local/staging or a throwaway test table.
+ *   SMOKE_GSTIN=...     # Optional restaurant GSTIN value to verify it never appears in / or /menu HTML.
  */
 
 const baseUrl = (process.env.SMOKE_BASE_URL ?? "").trim().replace(/\/+$/, "");
@@ -68,7 +78,7 @@ function findKeys(obj, keySet, options = {}) {
 }
 
 async function run() {
-  // 1. /api/health returns ok: true + security headers present.
+  // 1. /api/health returns ok + security headers present; /health reachable without leaking details.
   {
     const res = await fetch(`${baseUrl}/api/health`);
     const body = await res.json().catch(() => null);
@@ -76,15 +86,27 @@ async function run() {
 
     const nosniff = res.headers.get("x-content-type-options");
     const referrer = res.headers.get("referrer-policy");
-    const frame = res.headers.get("x-frame-options");
     const perms = res.headers.get("permissions-policy");
+    const cspRo = res.headers.get("content-security-policy-report-only");
     report(
       nosniff === "nosniff" &&
         referrer === "strict-origin-when-cross-origin" &&
-        frame === "DENY" &&
-        Boolean(perms),
+        Boolean(perms) &&
+        Boolean(cspRo),
       "Security headers present on /api/health",
-      `nosniff=${nosniff}, xfo=${frame}, rp=${referrer}`
+      `nosniff=${nosniff}, rp=${referrer}, csp-ro=${Boolean(cspRo)}`
+    );
+
+    const healthPageRes = await fetch(`${baseUrl}/health`);
+    const healthHtml = await healthPageRes.text();
+    const leaksDetails =
+      healthHtml.includes("NEXT_PUBLIC_") ||
+      healthHtml.includes("Not connected:") ||
+      healthHtml.includes("Invalid Supabase URL");
+    report(
+      healthPageRes.status === 200 && !leaksDetails,
+      "GET /health is reachable and exposes no config/error details in production",
+      `HTTP ${healthPageRes.status}`
     );
   }
 
@@ -97,19 +119,39 @@ async function run() {
     const badKeys = body
       ? findKeys(
           body,
-          new Set(["qr_token", "restaurant_id", "table_id", "upi_id", "gstin", "fssai"])
+          new Set([
+            "qr_token",
+            "restaurant_id",
+            "table_id",
+            "upi_id",
+            "session_id",
+            "gstin",
+            "fssai",
+          ])
         )
       : [];
+    const expectedTopKeys = [
+      "restaurant",
+      "table",
+      "settings",
+      "categories",
+      "items",
+      "session",
+    ];
+    const missingTopKeys = body
+      ? expectedTopKeys.filter((k) => !(k in body))
+      : expectedTopKeys;
     report(
       res.status === 200 &&
+        missingTopKeys.length === 0 &&
         Array.isArray(body?.categories) &&
         Array.isArray(body?.items),
-      "GET /api/public/menu valid token returns categories & items",
-      `HTTP ${res.status}`
+      "GET /api/public/menu valid token returns expected top-level keys",
+      missingTopKeys.length > 0 ? `missing: ${missingTopKeys.join(", ")}` : `HTTP ${res.status}`
     );
     report(
       badKeys.length === 0,
-      "GET /api/public/menu hides qr_token, restaurant_id, table_id, upi_id, gstin, fssai",
+      "GET /api/public/menu hides qr_token, restaurant_id, table_id, upi_id, session_id, gstin, fssai",
       badKeys.length > 0 ? `found: ${badKeys.join(", ")}` : "clean"
     );
     report(
@@ -247,7 +289,14 @@ async function run() {
   }
 
   // 9. Public website routes (M13): /, /menu, /robots.txt, /sitemap.xml, leaks & JSON-LD.
-  const forbiddenHtmlTerms = ["qr_token", "restaurant_id", "table_id", "upi_id", "gstin"];
+  const forbiddenHtmlTerms = [
+    "qr_token",
+    "restaurant_id",
+    "table_id",
+    "upi_id",
+    "session_id",
+    "gstin",
+  ];
   for (const path of ["/", "/menu"]) {
     const res = await fetch(`${baseUrl}${path}`);
     const html = await res.text();
@@ -260,19 +309,21 @@ async function run() {
     const nosniff = res.headers.get("x-content-type-options");
     const referrer = res.headers.get("referrer-policy");
     const perms = res.headers.get("permissions-policy");
+    const cspRo = res.headers.get("content-security-policy-report-only");
     report(
       nosniff === "nosniff" &&
         referrer === "strict-origin-when-cross-origin" &&
-        Boolean(perms),
+        Boolean(perms) &&
+        Boolean(cspRo),
       `Security headers present on ${path}`,
-      `nosniff=${nosniff}, rp=${referrer}`
+      `nosniff=${nosniff}, rp=${referrer}, csp-ro=${Boolean(cspRo)}`
     );
 
     const lowerHtml = html.toLowerCase();
     const leaked = forbiddenHtmlTerms.filter((term) => lowerHtml.includes(term));
     report(
       leaked.length === 0,
-      `${path} HTML hides internal keys (qr_token, restaurant_id, table_id, upi_id, gstin)`,
+      `${path} HTML hides internal keys (qr_token, restaurant_id, table_id, upi_id, session_id, gstin)`,
       leaked.length > 0 ? `found: ${leaked.join(", ")}` : "clean"
     );
 
@@ -304,7 +355,7 @@ async function run() {
     }
   }
 
-  // 10. GET /robots.txt allows / and /menu and disallows /admin, /api, /r.
+  // 10. GET /robots.txt allows /, /menu and /privacy and disallows /admin, /api and /r.
   {
     const res = await fetch(`${baseUrl}/robots.txt`);
     const text = await res.text();
@@ -312,10 +363,15 @@ async function run() {
       res.status === 200 &&
       /Allow:\s*\//i.test(text) &&
       /Allow:\s*\/menu/i.test(text) &&
+      /Allow:\s*\/privacy/i.test(text) &&
       /Disallow:\s*\/admin/i.test(text) &&
       /Disallow:\s*\/api/i.test(text) &&
       /Disallow:\s*\/r/i.test(text);
-    report(ok, "GET /robots.txt allows /,/menu and disallows /admin,/api,/r", `HTTP ${res.status}`);
+    report(
+      ok,
+      "GET /robots.txt allows /,/menu,/privacy and disallows /admin,/api,/r",
+      `HTTP ${res.status}`
+    );
   }
 
   // 11. GET /sitemap.xml returns 200 and lists / and /menu.
