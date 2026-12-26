@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CheckCircle2,
   ClipboardList,
+  History,
   LogOut,
   PauseCircle,
   QrCode,
@@ -17,6 +18,7 @@ import type { AdminRestaurant } from "@/lib/admin/getAdminContext";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Orders", icon: ClipboardList, exact: true },
+  { href: "/admin/history", label: "History", icon: History, exact: false },
   { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed, exact: false },
   { href: "/admin/qr", label: "QR Codes", icon: QrCode, exact: false },
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: false },
@@ -156,7 +158,7 @@ export function AdminNav({ restaurant, acceptOrders }: AdminNavProps) {
       {/* Phone fixed bottom navigation with safe-area padding */}
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-outline-variant bg-surface-card pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-outline-variant bg-surface-card pb-[env(safe-area-inset-bottom)] print:hidden lg:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

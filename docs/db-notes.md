@@ -154,3 +154,25 @@ Added in `supabase/migrations/011_bills.sql` (V2 F5). Does **not** modify `place
 
 **Verification checks:** Paste `supabase/tests/m14_checks.sql` into Supabase SQL Editor after running `011_bills.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/bill-notes.md`.
 
+---
+
+## 12. History (Migration 012 — M15)
+
+Added in `supabase/migrations/012_history.sql` (V2 F6). Does **not** modify any V1 or M14 object.
+
+| Object | Purpose | Key Rules / Security |
+| --- | --- | --- |
+| `idx_table_sessions_restaurant_opened_at`, `idx_orders_restaurant_created_at` | Descending timestamp indexes scoped by `restaurant_id` | Powers fast business-day window scans (`IF NOT EXISTS`). |
+| `history_window(p_restaurant_id, p_from, p_to)` | Internal helper returning `[win_start, win_end)` UTC + `business_day_start` | Validates `INVALID_RANGE` and `RANGE_TOO_LARGE` (> 366 days inclusive). Revoked from `PUBLIC`, `anon`, `authenticated`. |
+| `history_sessions(...)` | Internal helper aggregating sessions strictly inside the window | Shared by bills list, bills totals, and daily summary. Validates `INVALID_FILTER` (including foreign `p_table_id`). Revoked from `PUBLIC`, `anon`, `authenticated`. |
+| `admin_history_bills(...)` | Paginated bills list (`p_limit` 1–100, `p_offset` ≥ 0, `p_sort` `asc`/`desc`, optional `p_include_items`) | `STABLE SECURITY DEFINER`, `is_member` first (`FORBIDDEN`), granted to `authenticated` only. Never returns customer name/phone. |
+| `admin_history_bills_totals(...)` | Single-row totals across all matching bills | Uses `history_sessions()` so list and totals cannot disagree. Invariant: `cash_total + upi_total = paid_total`. Granted to `authenticated` only. |
+| `admin_history_orders(...)` | Paginated orders list (windowed by `orders.created_at`), newest first | `STABLE SECURITY DEFINER`, `is_member` first (`FORBIDDEN`), granted to `authenticated` only. |
+| `admin_history_orders_totals(...)` | Single-row `matching_count`, `counted_count`, `counted_total_paise` | Excludes `cancelled` and `pending_approval` from counted values. Granted to `authenticated` only. |
+| `admin_daily_summary(p_restaurant_id, p_from, p_to)` | One row per business day with ≥ 1 session, ascending | Uses `history_sessions()`, granted to `authenticated` only. |
+
+**Error codes:** `FORBIDDEN`, `INVALID_RANGE`, `RANGE_TOO_LARGE`, `INVALID_FILTER`.
+
+**Verification checks:** Paste `supabase/tests/m15_checks.sql` into Supabase SQL Editor after running `012_history.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/history-notes.md`.
+
+

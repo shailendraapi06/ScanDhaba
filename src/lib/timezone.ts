@@ -249,3 +249,75 @@ export function formatBillDateTimeIst(isoString: string): string {
   return `${day} ${month} ${year}, ${hour}:${minute} ${dayPeriod}`;
 }
 
+const istDatePartsFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: IST_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/**
+ * Validates a strict calendar date string in YYYY-MM-DD format (e.g. rejects "2026-02-30").
+ */
+export function isValidDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [yStr, mStr, dStr] = value.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+/**
+ * Adds (or subtracts) whole calendar days to a YYYY-MM-DD string.
+ */
+export function addDays(dateString: string, n: number): string {
+  if (!isValidDateString(dateString)) return dateString;
+  const [y, m, d] = dateString.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + Math.trunc(n)));
+  const yy = String(dt.getUTCFullYear()).padStart(4, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+/**
+ * Returns the first day (YYYY-MM-01) of the month containing dateString.
+ */
+export function startOfMonth(dateString: string): string {
+  if (!isValidDateString(dateString)) return dateString;
+  return `${dateString.slice(0, 7)}-01`;
+}
+
+/**
+ * Returns the current business date (YYYY-MM-DD) in Asia/Kolkata.
+ * If the current IST clock time is strictly before businessDayStart ("HH:MM" or "HH:MM:SS"),
+ * the business date is the previous calendar day.
+ */
+export function getBusinessDate(
+  now: Date = new Date(),
+  businessDayStart: string = "00:00"
+): string {
+  const parts = istDatePartsFormatter.formatToParts(now);
+  const year = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+  const todayIst = `${year}-${month}-${day}`;
+
+  const bdsShort = businessDayStart.trim().slice(0, 5);
+  const bdsMinutes = parseTimeToMinutes(bdsShort) ?? 0;
+  const { minutes: currentMinutes } = getCurrentIstTime(now);
+
+  if (bdsMinutes > 0 && currentMinutes < bdsMinutes) {
+    return addDays(todayIst, -1);
+  }
+  return todayIst;
+}
+
+

@@ -113,3 +113,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M12 Restaurant profile and page editor: done (migration 010 + m12_checks.sql); M11 intentionally skipped
 - M13 Public website (landing page and public menu): done; M11 intentionally skipped
 - M14 Bills: done (migration 011 + m14_checks.sql); M11 intentionally skipped
+- M15 History: done (migration 012 + m15_checks.sql); M11 intentionally skipped
