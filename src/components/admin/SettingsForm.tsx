@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Lock } from "lucide-react";
+import { AlertCircle, ChevronRight, Globe, Loader2, Lock } from "lucide-react";
 import { formatPaise } from "@/lib/money";
 import { updateSettingsAction } from "@/lib/admin/actions";
 import { settingsSchema } from "@/lib/admin/validation";
@@ -651,8 +652,32 @@ export function SettingsForm({
         </div>
       </form>
 
-      {/* 5. Account (separate small form outside #settings-form) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2">
+      {/* 5. Restaurant Page editor link + Account */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
+        <Link
+          href="/admin/settings/restaurant-page"
+          className="flex min-h-[88px] items-center justify-between gap-4 rounded-lg border border-outline-variant bg-surface-card p-6 shadow-sm transition-colors hover:border-primary hover:bg-primary-container/20"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
+              <Globe className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-headline-md font-bold text-on-surface">
+                Restaurant Page
+              </h2>
+              <p className="text-body-sm text-on-surface-variant">
+                Edit your website page, timings, gallery, public menu and bill
+                details.
+              </p>
+            </div>
+          </div>
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-on-surface-variant"
+            aria-hidden="true"
+          />
+        </Link>
+
         <AccountCard
           restaurantName={form.name || restaurant.name}
           email={email}

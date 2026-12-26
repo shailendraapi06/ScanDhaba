@@ -24,6 +24,20 @@ const percentSchema = z
   .max(100, "Must be between 0 and 100.")
   .refine(hasAtMostTwoDecimals, "Use up to 2 decimal places.");
 
+export const phoneSchema = z
+  .string()
+  .trim()
+  .max(20, "Phone number must be 20 characters or fewer.")
+  .nullable()
+  .transform((val) => (val && val.length > 0 ? val : null));
+
+export const addressSchema = z
+  .string()
+  .trim()
+  .max(200, "Address must be 200 characters or fewer.")
+  .nullable()
+  .transform((val) => (val && val.length > 0 ? val : null));
+
 export const settingsSchema = z
   .object({
     name: z
@@ -49,18 +63,8 @@ export const settingsSchema = z
         },
         { message: "Logo URL is invalid." }
       ),
-    phone: z
-      .string()
-      .trim()
-      .max(20, "Phone number must be 20 characters or fewer.")
-      .nullable()
-      .transform((val) => (val && val.length > 0 ? val : null)),
-    address: z
-      .string()
-      .trim()
-      .max(200, "Address must be 200 characters or fewer.")
-      .nullable()
-      .transform((val) => (val && val.length > 0 ? val : null)),
+    phone: phoneSchema,
+    address: addressSchema,
     upi_id: z
       .string()
       .trim()

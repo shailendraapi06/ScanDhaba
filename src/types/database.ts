@@ -227,3 +227,48 @@ export interface CheckRateLimitResult {
   remaining: number;
   retry_after_seconds: number;
 }
+
+export type WeekdayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export type DayTiming =
+  | { closed: true }
+  | { open: string; close: string };
+
+export type RestaurantTimings = Partial<Record<WeekdayKey, DayTiming>>;
+
+export type TaxLabel = "Tax" | "GST";
+
+export interface RestaurantProfileRow {
+  restaurant_id: string;
+  tagline: string | null;
+  about: string | null;
+  features: string[];
+  map_url: string | null;
+  whatsapp: string | null;
+  instagram_url: string | null;
+  facebook_url: string | null;
+  timings: RestaurantTimings;
+  gstin: string | null;
+  fssai: string | null;
+  bill_prefix: string;
+  bill_footer: string | null;
+  tax_label: TaxLabel;
+  show_gst_split: boolean;
+  public_menu_enabled: boolean;
+  public_menu_show_prices: boolean;
+  public_menu_hide_unavailable: boolean;
+  landing_enabled: boolean;
+  business_day_start: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdminRestaurantProfile = RestaurantProfileRow;
+
+export interface RestaurantGalleryRow {
+  id: string;
+  restaurant_id: string;
+  image_url: string;
+  sort_order: number;
+  created_at: string;
+}

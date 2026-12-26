@@ -122,3 +122,18 @@ Added in `supabase/migrations/009_rate_limits.sql`.
 - **Function `check_rate_limit(p_key, p_limit, p_window_seconds)`:** `SECURITY DEFINER`, `SET search_path = public, pg_temp`, executable by `service_role` only. Fixed-window atomic `INSERT ... ON CONFLICT DO UPDATE RETURNING hit_count`. Returns `{ allowed, remaining, retry_after_seconds }`. Validates inputs (`INVALID_INPUT`). Prunes buckets older than 1 day on ~1 in 200 calls.
 
 **Verification checks:** Paste `supabase/tests/m10_checks.sql` into Supabase SQL Editor after running `009_rate_limits.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/rate-limit-notes.md`.
+
+---
+
+## 10. Restaurant Profile & Gallery (Migration 010 — M12)
+
+Added in `supabase/migrations/010_restaurant_profile.sql`. Phone and address remain strictly on `public.restaurants` (single source of truth).
+
+| Object | Purpose | Key Rules / Security |
+| --- | --- | --- |
+| `public.restaurant_profile` | 1:1 public site, timings, bill config & business day start per restaurant | `CHECK` constraints for URLs (`https://`), `whatsapp` (8–15 digits), `gstin` (15-char pattern), `fssai` (14 digits), `bill_prefix` (`^[A-Z0-9]{1,6}$`), `tax_label` (`Tax`/`GST`), `cardinality(features) <= 12`, `jsonb_typeof(timings) = 'object'`. `set_updated_at()` trigger. RLS: `authenticated` `SELECT`/`UPDATE` via `is_member(restaurant_id)` (no client `INSERT`/`DELETE`). No `anon` access. |
+| `create_default_restaurant_profile()` | `AFTER INSERT` trigger on `restaurants` | `SECURITY DEFINER`, `SET search_path = public, pg_temp`. Auto-creates default profile row (`ON CONFLICT DO NOTHING`); migration also backfills existing restaurants. Execute revoked from `PUBLIC`/`anon`/`authenticated`. |
+| `public.restaurant_gallery` | Ordered gallery photos per restaurant (`id`, `restaurant_id`, `image_url`, `sort_order`, `created_at`) | Indexed on `(restaurant_id, sort_order)`. RLS: `authenticated` full CRUD via `is_member(restaurant_id)`. No `anon` access. Files live in `menu-images/{restaurant_id}/gallery/{uuid}.webp`. |
+| `enforce_restaurant_gallery_limit()` | `BEFORE INSERT` trigger on `restaurant_gallery` | `SECURITY DEFINER`, `SET search_path = public, pg_temp`. Locks `restaurant_profile` row `FOR UPDATE`, raises `GALLERY_FULL` when 10 photos already exist. Execute revoked from `PUBLIC`/`anon`/`authenticated`. |
+
+**Verification checks:** Paste `supabase/tests/m12_checks.sql` into Supabase SQL Editor after running `010_restaurant_profile.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/restaurant-page-notes.md`.

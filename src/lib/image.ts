@@ -71,11 +71,27 @@ function loadImageElement(file: File): Promise<HTMLImageElement> {
   });
 }
 
+export interface CompressImageOptions {
+  maxLongSidePx?: number;
+  targetBytes?: number;
+  hardMaxBytes?: number;
+  fallbackLongSidePx?: number;
+}
+
 /**
- * Validates, resizes (max 800px on the longest side, no upscaling), and compresses
- * a dish photo to WebP (target under 150 KB, hard limit 1 MB) using the browser canvas.
+ * Validates, resizes (default max 800px on the longest side, no upscaling), and
+ * compresses an image to WebP (default target under 150 KB, hard limit 1 MB)
+ * using the browser canvas.
  */
-export async function compressMenuImageToWebp(file: File): Promise<Blob> {
+export async function compressMenuImageToWebp(
+  file: File,
+  options?: CompressImageOptions
+): Promise<Blob> {
+  const maxLongSidePx = options?.maxLongSidePx ?? MAX_LONG_SIDE_PX;
+  const targetBytes = options?.targetBytes ?? TARGET_BYTES;
+  const hardMaxBytes = options?.hardMaxBytes ?? HARD_MAX_BYTES;
+  const fallbackLongSidePx = options?.fallbackLongSidePx ?? 600;
+
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error("Please choose a PNG, JPEG, or WebP image.");
   }
@@ -86,7 +102,7 @@ export async function compressMenuImageToWebp(file: File): Promise<Blob> {
 
   const img = await loadImageElement(file);
   const longestSide = Math.max(img.naturalWidth, img.naturalHeight);
-  const scale = longestSide > MAX_LONG_SIDE_PX ? MAX_LONG_SIDE_PX / longestSide : 1;
+  const scale = longestSide > maxLongSidePx ? maxLongSidePx / longestSide : 1;
   const targetWidth = Math.max(1, Math.round(img.naturalWidth * scale));
   const targetHeight = Math.max(1, Math.round(img.naturalHeight * scale));
 
@@ -113,17 +129,18 @@ export async function compressMenuImageToWebp(file: File): Promise<Blob> {
       );
     }
     bestBlob = blob;
-    if (blob.size <= TARGET_BYTES) {
+    if (blob.size <= targetBytes) {
       return blob;
     }
   }
 
-  if (bestBlob && bestBlob.size <= HARD_MAX_BYTES) {
+  if (bestBlob && bestBlob.size <= hardMaxBytes) {
     return bestBlob;
   }
 
-  // Last resort: shrink to 600px on the longest side to stay under 1 MB.
-  const fallbackScale = longestSide > 600 ? 600 / longestSide : 0.75;
+  // Last resort: shrink slightly further to stay under the hard limit.
+  const fallbackScale =
+    longestSide > fallbackLongSidePx ? fallbackLongSidePx / longestSide : 0.75;
   const smallCanvas = document.createElement("canvas");
   smallCanvas.width = Math.max(1, Math.round(img.naturalWidth * fallbackScale));
   smallCanvas.height = Math.max(1, Math.round(img.naturalHeight * fallbackScale));
@@ -134,7 +151,7 @@ export async function compressMenuImageToWebp(file: File): Promise<Blob> {
     if (
       smallBlob &&
       smallBlob.type === "image/webp" &&
-      smallBlob.size <= HARD_MAX_BYTES
+      smallBlob.size <= hardMaxBytes
     ) {
       return smallBlob;
     }

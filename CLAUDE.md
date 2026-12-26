@@ -109,3 +109,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M8 Admin orders: done (migration 007 + m8_checks.sql)
 - M9 Customer status and pay: done (migration 008 + m9_checks.sql)
 - M10a Hardening and launch prep: done (migration 009 + m10_checks.sql)
+- M12 Restaurant profile and page editor: done (migration 010 + m12_checks.sql); M11 intentionally skipped
