@@ -7,10 +7,10 @@ import { getPublicEnv } from "@/lib/env";
  * Call inside Server Components, Route Handlers, or Server Actions.
  */
 export async function createSupabaseServerClient() {
+  const cookieStore = await cookies();
+
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } =
     getPublicEnv();
-
-  const cookieStore = await cookies();
 
   return createServerClient(
     NEXT_PUBLIC_SUPABASE_URL,

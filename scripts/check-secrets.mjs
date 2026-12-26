@@ -27,6 +27,7 @@ function isServiceAllowed(rel) {
     rel === "src/lib/env.ts" ||
     rel.startsWith("src/app/api/public/") ||
     rel.startsWith("src/app/api/webhooks/") ||
+    rel.startsWith("src/lib/public/") ||
     /^src\/lib\/rateLimit.*\.ts$/.test(rel)
   );
 }

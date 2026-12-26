@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — Demo Dhaba</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F97316',
+        'on-primary': '#1F2937',
+        'primary-tint': '#FFF1E6',
+        'on-primary-tint': '#9A3412',
+        'accent-text': '#C2410C',
+        'background': '#FAFAF9',
+        'on-background': '#1F2937',
+        'surface': '#FFFFFF',
+        'on-surface': '#1F2937',
+        'surface-variant': '#F5F5F4',
+        'on-surface-variant': '#6A717E',
+        'outline': '#E7E5E4',
+        'dark-surface': '#1F2937',
+        'on-dark-surface': '#FAFAF9',
+        'dark-surface-card': '#2B3646',
+        'on-dark-muted': '#D1D5DB',
+        'dark-accent': '#FB923C',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-tint': '#DCFCE7',
+        'on-success-tint': '#166534',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '72px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-outline">
+    <div class="max-w-[1200px] mx-auto px-xl h-[76px] flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <a href="../demo-dhaba-desktop/DemoDhabaDesktop.html" aria-label="Back to Demo Dhaba home" class="inline-flex items-center justify-center w-[48px] h-[48px] -ml-sm rounded-md text-on-background hover:bg-surface-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="32" height="32" rx="10" fill="#FFF1E6"></rect>
+            <path d="M16 7C13.5 10.5 11 13.2 11 17C11 19.7614 13.2386 22 16 22C18.7614 22 21 19.7614 21 17C21 13.2 18.5 10.5 16 7Z" fill="#F97316"></path>
+            <path d="M9 23.5H23" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-title text-title-md text-on-background" data-design-text-token="title-md">Demo Dhaba</span>
+        </div>
+      </div>
+
+      <span class="font-label text-label-md text-on-surface-variant px-md py-xs rounded-full bg-surface-variant" data-design-text-token="label-md">Menu</span>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] w-full mx-auto px-xl py-xl flex-1 flex flex-col gap-xl">
+
+    <!-- Calm non-sticky QR info note -->
+    <div class="px-lg py-md rounded-lg bg-primary-tint border border-outline flex items-center gap-md">
+      <div class="w-10 h-10 rounded-md bg-surface flex items-center justify-center shrink-0 shadow-sm">
+        <span class="material-symbols-outlined text-[22px] text-accent-text" aria-hidden="true">qr_code_2</span>
+      </div>
+      <p class="font-body text-body-md text-on-primary-tint" data-design-text-token="body-md">
+        Dining with us? Scan the QR code on your table to order.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-12 gap-2xl items-start">
+
+      <!-- Sticky Left Sidebar: Categories -->
+      <aside class="col-span-3 sticky top-[104px] bg-surface rounded-lg p-md border border-outline shadow-sm flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-sm text-on-background px-md py-sm" data-design-text-token="headline-sm">Categories</h1>
+        <nav aria-label="Menu categories" class="flex flex-col gap-xs">
+          <button type="button" data-cat="all" class="cat-link flex items-center justify-between px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>All</span>
+            <span class="tabular-nums">12</span>
+          </button>
+          <button type="button" data-cat="starters" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Starters</span>
+            <span class="tabular-nums text-on-surface-variant">2</span>
+          </button>
+          <button type="button" data-cat="main-course" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Main Course</span>
+            <span class="tabular-nums text-on-surface-variant">3</span>
+          </button>
+          <button type="button" data-cat="breads" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Breads</span>
+            <span class="tabular-nums text-on-surface-variant">2</span>
+          </button>
+          <button type="button" data-cat="rice" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Rice</span>
+            <span class="tabular-nums text-on-surface-variant">1</span>
+          </button>
+          <button type="button" data-cat="drinks" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Drinks</span>
+            <span class="tabular-nums text-on-surface-variant">3</span>
+          </button>
+          <button type="button" data-cat="desserts" class="cat-link flex items-center justify-between px-md py-sm rounded-md text-on-surface hover:bg-surface-variant font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+            <span>Desserts</span>
+            <span class="tabular-nums text-on-surface-variant">1</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Menu Area -->
+      <div class="col-span-9 flex flex-col gap-xl">
+
+        <!-- Search + Veg Only Bar -->
+        <div class="flex items-center justify-between gap-lg">
+          <div class="relative flex-1 max-w-md flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="menu-search" type="search" placeholder="Search dishes" aria-label="Search dishes" class="w-full min-h-[48px] pl-[44px] pr-md py-sm rounded-full bg-surface border border-outline font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+          </div>
+
+          <button id="veg-toggle" type="button" role="switch" aria-checked="false" class="inline-flex items-center gap-sm min-h-[48px] px-md py-sm rounded-full bg-surface border border-outline hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-hidden="true">
+              <span class="w-2 h-2 rounded-full bg-success"></span>
+            </span>
+            <span class="font-label text-label-md text-on-background" data-design-text-token="label-md">Veg only</span>
+            <span id="veg-track" class="w-10 h-6 rounded-full bg-outline p-0.5 transition-colors duration-state-change flex items-center">
+              <span id="veg-thumb" class="w-5 h-5 rounded-full bg-surface shadow-sm transition-transform duration-state-change"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Starters -->
+        <section class="menu-section flex flex-col gap-md" data-section="starters">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Starters</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(2)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="paneer tikka">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Paneer Tikka</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Char-grilled cottage cheese cubes marinated in spiced yogurt and served with mint chutney.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 240</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_1.png" alt="Paneer Tikka" class="w-full h-full object-cover">
+              </div>
+            </article>
+
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="veg manchurian">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Veg Manchurian</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Crispy vegetable dumplings tossed in a savoury garlic, ginger, and soy glaze.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 180</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_2.png" alt="Veg Manchurian" class="w-full h-full object-cover">
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Main Course -->
+        <section class="menu-section flex flex-col gap-md" data-section="main-course">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Main Course</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(3)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="paneer butter masala">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Paneer Butter Masala</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Soft paneer simmered in a velvety tomato-cashew gravy finished with butter and fenugreek.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 260</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_3.png" alt="Paneer Butter Masala" class="w-full h-full object-cover">
+              </div>
+            </article>
+
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="dal makhani">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dal Makhani</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Whole black lentils slow-cooked overnight with tomatoes, butter, and fresh cream.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 220</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_4.png" alt="Dal Makhani" class="w-full h-full object-cover">
+              </div>
+            </article>
+
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="false" data-name="chicken curry">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-error shrink-0" aria-label="Non-vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-error"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Chicken Curry</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Homestyle bone-in chicken cooked in a fragrant onion, ginger, and roasted spice gravy.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 280</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_5.png" alt="Chicken Curry" class="w-full h-full object-cover">
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Breads -->
+        <section class="menu-section flex flex-col gap-md" data-section="breads">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Breads</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(2)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="butter naan">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Butter Naan</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Hand-stretched leavened flatbread baked in a clay tandoor and brushed with melted butter.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 45</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_6.png" alt="Butter Naan" class="w-full h-full object-cover">
+              </div>
+            </article>
+
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="tandoori roti">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tandoori Roti</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Crisp whole-wheat flatbread baked fresh on the hot walls of our charcoal tandoor.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 25</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_7.png" alt="Tandoori Roti" class="w-full h-full object-cover">
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Rice -->
+        <section class="menu-section flex flex-col gap-md" data-section="rice">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Rice</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(1)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="veg biryani">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Veg Biryani</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Long-grain basmati rice layered with seasonal vegetables, saffron, mint, and fried onions.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 200</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_8.png" alt="Veg Biryani" class="w-full h-full object-cover">
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Drinks -->
+        <section class="menu-section flex flex-col gap-md" data-section="drinks">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Drinks</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(3)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="masala chai">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full bg-primary-tint text-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Popular</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Masala Chai</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Strong Assam tea simmered with crushed cardamom, ginger, and milk in a clay kulhad.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 25</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_9.png" alt="Masala Chai" class="w-full h-full object-cover">
+              </div>
+            </article>
+
+            <!-- Out of stock -->
+            <article class="dish-card h-full bg-surface-variant rounded-lg p-md border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="cold coffee">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                  <span class="px-sm py-0.5 rounded-full bg-surface text-on-surface-variant border border-outline font-label text-label-sm" data-design-text-token="label-sm">Out of stock</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">Cold Coffee</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Chilled blended coffee with milk and a light cocoa dust.</p>
+                <span class="font-label text-label-lg text-on-surface-variant tabular-nums pt-xs" data-design-text-token="label-lg">Rs 80</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface shrink-0">
+                <img src="images/image_10.png" alt="Cold Coffee" class="w-full h-full object-cover grayscale opacity-50">
+              </div>
+            </article>
+
+            <!-- No photo tile -->
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="fresh lime soda">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Fresh Lime Soda</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Sparkling soda with freshly squeezed lime, black salt, and roasted cumin.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 60</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg bg-primary-tint flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="font-headline text-headline-sm text-on-primary-tint" data-design-text-token="headline-sm">F</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Desserts -->
+        <section class="menu-section flex flex-col gap-md" data-section="desserts">
+          <div class="flex items-baseline gap-sm">
+            <h2 class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Desserts</h2>
+            <span class="section-count font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">(1)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-lg items-stretch">
+            <article class="dish-card h-full bg-surface rounded-lg p-md shadow-sm border border-outline flex items-start justify-between gap-md" data-veg="true" data-name="gulab jamun">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm border border-success shrink-0" aria-label="Vegetarian">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gulab Jamun</h3>
+                <p class="font-body text-label-md text-on-surface-variant line-clamp-2" data-design-text-token="label-md">Two warm golden milk-solid dumplings steeped in fragrant cardamom and rose syrup.</p>
+                <span class="font-label text-label-lg text-on-background tabular-nums pt-xs" data-design-text-token="label-lg">Rs 80</span>
+              </div>
+              <div class="w-[112px] h-[112px] rounded-lg overflow-hidden bg-surface-variant shrink-0">
+                <img src="images/image_11.png" alt="Gulab Jamun" class="w-full h-full object-cover">
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1200px] mx-auto px-xl py-lg flex items-center justify-between gap-lg">
+      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">© 2026 Demo Dhaba · 42 Station Road, Indiranagar</span>
+      <a href="../demo-dhaba-privacy-desktop/DemoDhabaPrivacyDesktop.html" class="font-label text-label-sm text-on-surface-variant hover:text-accent-text" data-design-text-token="label-sm">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('menu-search');
+      const vegToggle = document.getElementById('veg-toggle');
+      const vegTrack = document.getElementById('veg-track');
+      const vegThumb = document.getElementById('veg-thumb');
+      const catLinks = document.querySelectorAll('.cat-link');
+      const sections = document.querySelectorAll('.menu-section');
+
+      let vegOnly = false;
+      let activeCat = 'all';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        sections.forEach(function (section) {
+          const sectionKey = section.getAttribute('data-section');
+          const catMatch = activeCat === 'all' || activeCat === sectionKey;
+          let visibleCount = 0;
+          section.querySelectorAll('.dish-card').forEach(function (card) {
+            const isVeg = card.getAttribute('data-veg') === 'true';
+            const name = card.getAttribute('data-name') || '';
+            const show = catMatch && (!vegOnly || isVeg) && (!query || name.includes(query));
+            card.hidden = !show;
+            if (show) visibleCount++;
+          });
+          section.hidden = visibleCount === 0;
+          const countEl = section.querySelector('.section-count');
+          if (countEl) countEl.textContent = '(' + visibleCount + ')';
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      vegToggle.addEventListener('click', function () {
+        vegOnly = !vegOnly;
+        vegToggle.setAttribute('aria-checked', String(vegOnly));
+        if (vegOnly) {
+          vegTrack.classList.remove('bg-outline');
+          vegTrack.classList.add('bg-success');
+          vegThumb.classList.add('translate-x-4');
+        } else {
+          vegTrack.classList.add('bg-outline');
+          vegTrack.classList.remove('bg-success');
+          vegThumb.classList.remove('translate-x-4');
+        }
+        applyFilters();
+      });
+
+      catLinks.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          catLinks.forEach(function (b) {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('text-on-surface', 'hover:bg-surface-variant');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface', 'hover:bg-surface-variant');
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

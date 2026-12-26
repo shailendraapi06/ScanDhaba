@@ -26,3 +26,61 @@ export interface PublicGallery {
   image_url: string;
   sort_order: number;
 }
+
+export interface PublicRestaurantInfo {
+  name: string;
+  logo_url: string | null;
+  phone: string | null;
+  address: string | null;
+}
+
+/**
+ * Popular item allow-list for the landing page.
+ * When public_menu_show_prices is false, price_paise is omitted completely on the server.
+ */
+export interface PublicPopularItem {
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  is_veg: boolean;
+  price_paise?: number;
+}
+
+/**
+ * Public landing page payload (no ids, tokens, gstin, upi_id, or customer data).
+ */
+export interface PublicSiteData {
+  restaurant: PublicRestaurantInfo;
+  profile: PublicProfile;
+  gallery: PublicGallery[];
+  popularItems: PublicPopularItem[];
+}
+
+/**
+ * Public menu item allow-list.
+ * When public_menu_show_prices is false, price_paise is omitted completely on the server.
+ */
+export interface PublicMenuItem {
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  is_veg: boolean;
+  is_popular: boolean;
+  is_available: boolean;
+  price_paise?: number;
+}
+
+export interface PublicMenuCategory {
+  name: string;
+  items: PublicMenuItem[];
+}
+
+/**
+ * Public read-only menu payload (no ids, tokens, gstin, upi_id, or customer data).
+ */
+export interface PublicMenuData {
+  restaurant: PublicRestaurantInfo;
+  profile: PublicProfile;
+  gallery: PublicGallery[];
+  categories: PublicMenuCategory[];
+}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminContext } from "@/lib/admin/getAdminContext";
+import { revalidatePublicSite } from "@/lib/public/revalidatePublicSite";
 import {
   extractMenuImageStoragePath,
   MENU_IMAGES_BUCKET,
@@ -230,6 +231,7 @@ export async function saveMenuItemAction(
     }
 
     revalidatePath("/admin/menu");
+    revalidatePublicSite();
     return { ok: true, item: updated as MenuItemRow, mode: "updated" };
   }
 
@@ -279,6 +281,7 @@ export async function saveMenuItemAction(
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, item: created as MenuItemRow, mode: "created" };
 }
 
@@ -319,6 +322,7 @@ export async function updateItemStockAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, id: data.id as string, is_available: Boolean(data.is_available) };
 }
 
@@ -362,6 +366,7 @@ export async function updateItemPriceAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, id: data.id as string, price_paise: Number(data.price_paise) };
 }
 
@@ -417,6 +422,7 @@ export async function deleteMenuItemAction(input: {
     }
 
     revalidatePath("/admin/menu");
+    revalidatePublicSite();
     return {
       ok: true,
       id: itemId,
@@ -473,6 +479,7 @@ export async function deleteMenuItemAction(input: {
   );
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return {
     ok: true,
     id: itemId,
@@ -541,6 +548,7 @@ export async function createCategoryAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, category: created as MenuCategoryRow };
 }
 
@@ -590,6 +598,7 @@ export async function renameCategoryAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, category: updated as MenuCategoryRow };
 }
 
@@ -673,6 +682,7 @@ export async function reorderCategoriesAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, categories: updatedRows };
 }
 
@@ -748,5 +758,6 @@ export async function deleteCategoryAction(input: {
   }
 
   revalidatePath("/admin/menu");
+  revalidatePublicSite();
   return { ok: true, id: categoryId };
 }

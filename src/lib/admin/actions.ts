@@ -8,6 +8,7 @@ import {
   type SettingsFormValues,
 } from "@/lib/admin/validation";
 import { extractLogoStoragePath } from "@/lib/admin/storage";
+import { revalidatePublicSite } from "@/lib/public/revalidatePublicSite";
 
 export type UpdateSettingsResult =
   | {
@@ -176,6 +177,7 @@ export async function updateSettingsAction(
 
   revalidatePath("/admin", "layout");
   revalidatePath("/admin/settings");
+  revalidatePublicSite();
 
   return {
     ok: true,

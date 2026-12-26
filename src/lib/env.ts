@@ -149,6 +149,26 @@ export function getRateLimitSalt(): string {
 }
 
 /**
+ * Returns DEFAULT_RESTAURANT_SLUG (server-only, no NEXT_PUBLIC_ prefix).
+ * Required in production; in development a missing value returns null so the
+ * website renders the "not set up yet" screen.
+ */
+export function getDefaultRestaurantSlug(): string | null {
+  const raw = process.env.DEFAULT_RESTAURANT_SLUG?.trim() ?? "";
+
+  if (!raw) {
+    if (process.env.VERCEL_ENV === "production") {
+      throw new Error(
+        "Environment configuration error: Missing DEFAULT_RESTAURANT_SLUG"
+      );
+    }
+    return null;
+  }
+
+  return raw;
+}
+
+/**
  * Full server environment check (all required public + server-only vars).
  */
 export function getServerEnv(): ServerEnv {

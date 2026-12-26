@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminContext } from "@/lib/admin/getAdminContext";
+import { revalidatePublicSite } from "@/lib/public/revalidatePublicSite";
 import {
   extractMenuImageStoragePath,
   MENU_IMAGES_BUCKET,
@@ -60,16 +61,12 @@ function extractFieldErrors(
 }
 
 function safeRevalidatePaths() {
-  for (const path of [
-    "/",
-    "/menu",
-    "/admin/settings",
-    "/admin/settings/restaurant-page",
-  ]) {
+  revalidatePublicSite();
+  for (const path of ["/admin/settings", "/admin/settings/restaurant-page"]) {
     try {
       revalidatePath(path);
     } catch {
-      // Routes like /menu are introduced in M13; never fail a save if missing.
+      // Never fail a save if revalidation throws outside request context.
     }
   }
 }
