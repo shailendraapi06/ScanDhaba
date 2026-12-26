@@ -82,6 +82,8 @@ export interface TableSessionRow {
   restaurant_id: string;
   table_id: string;
   status: SessionStatus;
+  bill_no: number;
+  bill_prefix: string;
   opened_at: string;
   closed_at: string | null;
   closed_reason: string | null;

@@ -137,3 +137,20 @@ Added in `supabase/migrations/010_restaurant_profile.sql`. Phone and address rem
 | `enforce_restaurant_gallery_limit()` | `BEFORE INSERT` trigger on `restaurant_gallery` | `SECURITY DEFINER`, `SET search_path = public, pg_temp`. Locks `restaurant_profile` row `FOR UPDATE`, raises `GALLERY_FULL` when 10 photos already exist. Execute revoked from `PUBLIC`/`anon`/`authenticated`. |
 
 **Verification checks:** Paste `supabase/tests/m12_checks.sql` into Supabase SQL Editor after running `010_restaurant_profile.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/restaurant-page-notes.md`.
+
+---
+
+## 11. Bills & Counters (Migration 011 — M14)
+
+Added in `supabase/migrations/011_bills.sql` (V2 F5). Does **not** modify `place_order` or any V1 function/view.
+
+| Object | Purpose | Key Rules / Security |
+| --- | --- | --- |
+| `public.bill_counters` | Per-restaurant sequential bill counter (`restaurant_id` PK, `last_no integer not null default 0`) | RLS enabled with **no policies**; all privileges revoked from `PUBLIC`, `anon`, and `authenticated`. `service_role` has access. |
+| `table_sessions.bill_no`, `table_sessions.bill_prefix` | Per-session sequential bill number and snapshotted prefix | Backfilled `1..n` per restaurant ordered by `(opened_at, id)` using `COALESCE(restaurant_profile.bill_prefix, 'SD')`. Both `NOT NULL`, `UNIQUE (restaurant_id, bill_no)`. |
+| `assign_bill_no()` + `trg_table_sessions_assign_bill_no` | `BEFORE INSERT` trigger on `table_sessions` | `SECURITY DEFINER`, `SET search_path = public, pg_temp`. Atomically increments `bill_counters` (`INSERT ... ON CONFLICT DO UPDATE RETURNING last_no`) and snapshots `restaurant_profile.bill_prefix` (fallback `'SD'`). Lock order inside `place_order`: `restaurant_tables` → `restaurant_settings` → `bill_counters` (no reverse path exists, preventing deadlocks). Execute revoked from `PUBLIC`/`anon`/`authenticated`. |
+| `bill_label(p_prefix text, p_no integer)` | Formats bill label (`SD-000123`) | `IMMUTABLE` SQL function matching `formatBillLabel` in `src/lib/bill/format.ts`. Granted to `authenticated`, `service_role`. |
+| `admin_bill_detail(p_session_id uuid)` | Full receipt + history payload for authenticated members | `STABLE SECURITY DEFINER`, `SET search_path = public, pg_temp`. Checks `NOT_FOUND` then `is_member(restaurant_id)` (`FORBIDDEN`). Merges `lines` from counted orders (`status NOT IN ('cancelled','pending_approval')`), lists all `orders` for History, returns `totals` including `'no_charge'` when `bill_paise = 0`, excludes `customer_name` / `customer_phone`. Granted to `authenticated` only. |
+
+**Verification checks:** Paste `supabase/tests/m14_checks.sql` into Supabase SQL Editor after running `011_bills.sql` (wrapped in `BEGIN ... ROLLBACK`). See `docs/bill-notes.md`.
+

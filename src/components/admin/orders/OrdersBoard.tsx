@@ -13,12 +13,14 @@ import {
 } from "@/lib/admin/orderSound";
 import {
   closeSessionAction,
+  getBillDetail,
   recordPaymentAction,
   resolvePaymentAction,
   setOrderStatusAction,
 } from "@/app/admin/(panel)/actions";
 import { useToast } from "@/components/ui/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { BillDialog } from "@/components/bill/BillDialog";
 import { ConnectionDot } from "@/components/admin/orders/ConnectionDot";
 import { SoundControl } from "@/components/admin/orders/SoundControl";
 import { SummaryStrip } from "@/components/admin/orders/SummaryStrip";
@@ -26,6 +28,7 @@ import { FilterChips } from "@/components/admin/orders/FilterChips";
 import { TableCard } from "@/components/admin/orders/TableCard";
 import { MarkPaidSheet } from "@/components/admin/orders/MarkPaidSheet";
 import { CloseTableDialog } from "@/components/admin/orders/CloseTableDialog";
+import type { BillData } from "@/types/bill";
 import type {
   AdminOrderWithItems,
   AdminTableCardData,
@@ -73,6 +76,13 @@ export function OrdersBoard({
   const [closeTableCard, setCloseTableCard] = useState<AdminTableCardData | null>(null);
   const [cancelOrderTarget, setCancelOrderTarget] =
     useState<AdminOrderWithItems | null>(null);
+
+  const [billOpen, setBillOpen] = useState(false);
+  const [billSessionId, setBillSessionId] = useState<string | null>(null);
+  const [billLoading, setBillLoading] = useState(false);
+  const [billError, setBillError] = useState<string | null>(null);
+  const [billData, setBillData] = useState<BillData | null>(null);
+  const billRequestIdRef = useRef(0);
 
   // Refs for realtime callbacks & new-order diffing (never fire on first load).
   const seenUnhandledIdsRef = useRef<Set<string>>(
@@ -465,6 +475,43 @@ export function OrdersBoard({
     }
   }
 
+  async function loadBillForSession(sessionId: string) {
+    const reqId = billRequestIdRef.current + 1;
+    billRequestIdRef.current = reqId;
+    setBillSessionId(sessionId);
+    setBillOpen(true);
+    setBillLoading(true);
+    setBillError(null);
+    setBillData(null);
+
+    try {
+      const result = await getBillDetail(sessionId);
+      if (billRequestIdRef.current !== reqId) return;
+
+      if (!result.ok) {
+        setBillError(result.message);
+        return;
+      }
+      setBillData(result.data);
+    } catch {
+      if (billRequestIdRef.current !== reqId) return;
+      setBillError("Could not load the bill right now. Please try again.");
+    } finally {
+      if (billRequestIdRef.current === reqId) {
+        setBillLoading(false);
+      }
+    }
+  }
+
+  function handleCloseBill() {
+    billRequestIdRef.current += 1;
+    setBillOpen(false);
+    setBillLoading(false);
+    setBillError(null);
+    setBillData(null);
+    setBillSessionId(null);
+  }
+
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       {/* Header */}
@@ -550,6 +597,7 @@ export function OrdersBoard({
               }
               onOpenMarkPaid={(c) => setMarkPaidCard(c)}
               onOpenCloseTable={(c) => setCloseTableCard(c)}
+              onOpenBill={(c) => void loadBillForSession(c.session.id)}
             />
           ))}
         </section>
@@ -605,6 +653,18 @@ export function OrdersBoard({
         }
         onCancel={() => setCancelOrderTarget(null)}
         onConfirm={() => void handleConfirmCancelOrder()}
+      />
+
+      {/* Bill Preview / Print / PDF / JPG Dialog */}
+      <BillDialog
+        open={billOpen}
+        bill={billData}
+        loading={billLoading}
+        error={billError}
+        onRetry={
+          billSessionId ? () => void loadBillForSession(billSessionId) : undefined
+        }
+        onClose={handleCloseBill}
       />
     </div>
   );

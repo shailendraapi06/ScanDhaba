@@ -39,8 +39,8 @@ function report(ok, name, detail = "") {
   }
 }
 
-function hasForbiddenKeys(obj) {
-  const forbidden = new Set(["qr_token", "restaurant_id", "table_id"]);
+function findKeys(obj, keySet, options = {}) {
+  const { allowPrefixes = [] } = options;
   const found = [];
 
   function walk(node, path) {
@@ -50,10 +50,16 @@ function hasForbiddenKeys(obj) {
       return;
     }
     for (const [k, v] of Object.entries(node)) {
-      if (forbidden.has(k)) {
-        found.push(`${path}.${k}`);
+      const fullPath = `${path}.${k}`;
+      if (keySet.has(k)) {
+        const isAllowed = allowPrefixes.some((prefix) =>
+          fullPath.startsWith(prefix)
+        );
+        if (!isAllowed) {
+          found.push(fullPath);
+        }
       }
-      walk(v, `${path}.${k}`);
+      walk(v, fullPath);
     }
   }
 
@@ -88,7 +94,12 @@ async function run() {
       `${baseUrl}/api/public/menu?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(token)}`
     );
     const body = await res.json().catch(() => null);
-    const badKeys = body ? hasForbiddenKeys(body) : [];
+    const badKeys = body
+      ? findKeys(
+          body,
+          new Set(["qr_token", "restaurant_id", "table_id", "upi_id", "gstin", "fssai"])
+        )
+      : [];
     report(
       res.status === 200 &&
         Array.isArray(body?.categories) &&
@@ -98,7 +109,7 @@ async function run() {
     );
     report(
       badKeys.length === 0,
-      "GET /api/public/menu hides qr_token, restaurant_id, table_id",
+      "GET /api/public/menu hides qr_token, restaurant_id, table_id, upi_id, gstin, fssai",
       badKeys.length > 0 ? `found: ${badKeys.join(", ")}` : "clean"
     );
     report(
@@ -121,18 +132,39 @@ async function run() {
     );
   }
 
-  // 4. GET /api/public/session with valid token returns 200.
+  // 4. GET /api/public/session with valid token returns 200, no forbidden IDs,
+  //    and gstin/fssai allowed ONLY inside $.session.bill.
   {
     const res = await fetch(
       `${baseUrl}/api/public/session?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(token)}`
     );
     const body = await res.json().catch(() => null);
-    const badKeys = body ? hasForbiddenKeys(body) : [];
+    const badIdKeys = body
+      ? findKeys(body, new Set(["qr_token", "restaurant_id", "table_id", "session_id"]))
+      : [];
+    const leakedTaxKeys = body
+      ? findKeys(body, new Set(["gstin", "fssai"]), {
+          allowPrefixes: ["$.session.bill."],
+        })
+      : [];
     report(
-      res.status === 200 && badKeys.length === 0,
-      "GET /api/public/session returns 200 with no forbidden keys",
-      `HTTP ${res.status}`
+      res.status === 200 && badIdKeys.length === 0,
+      "GET /api/public/session returns 200 with no qr_token, restaurant_id, table_id, session_id",
+      badIdKeys.length > 0 ? `found: ${badIdKeys.join(", ")}` : `HTTP ${res.status}`
     );
+    report(
+      res.status === 200 && leakedTaxKeys.length === 0,
+      "GET /api/public/session exposes gstin/fssai only inside session.bill",
+      leakedTaxKeys.length > 0 ? `leaked outside bill: ${leakedTaxKeys.join(", ")}` : "clean"
+    );
+    if (body?.session) {
+      report(
+        typeof body.session.bill?.label === "string" &&
+          body.session.bill.label.length > 0,
+        "GET /api/public/session includes session.bill.label",
+        `label=${body.session.bill?.label ?? "missing"}`
+      );
+    }
   }
 
   // 5. POST /api/public/orders with empty items returns 400.

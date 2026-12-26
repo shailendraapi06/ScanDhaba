@@ -15,6 +15,10 @@ import type {
   AdminResolvePaymentResult,
   AdminSetOrderStatusResult,
 } from "@/types/database";
+import type {
+  AdminBillDetail,
+  AdminBillDetailRpcResponse,
+} from "@/types/bill";
 
 type ActionFailure = {
   ok: false;
@@ -51,6 +55,10 @@ const closeSessionSchema = z.object({
   sessionId: z.string().uuid(),
   force: z.boolean().default(false),
   reason: z.string().trim().max(120).nullable().optional(),
+});
+
+const getBillDetailSchema = z.object({
+  sessionId: z.string().uuid(),
 });
 
 function fail(code: AdminOrderErrorCode, customMessage?: string): ActionFailure {
@@ -181,4 +189,68 @@ export async function closeSessionAction(input: {
 
   revalidatePath("/admin");
   return { ok: true, data: data as AdminCloseSessionResult };
+}
+
+export async function getBillDetail(
+  sessionId: string
+): Promise<ActionResult<AdminBillDetail>> {
+  const parsed = getBillDetailSchema.safeParse({ sessionId });
+  if (!parsed.success) {
+    return fail("INVALID_REQUEST");
+  }
+
+  const context = await getAdminContext();
+  if (!context.restaurant) {
+    return fail("FORBIDDEN");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_bill_detail", {
+    p_session_id: parsed.data.sessionId,
+  });
+
+  if (error) {
+    const code = parseAdminOrderErrorCode(error.message);
+    if (code === "FORBIDDEN") {
+      return fail("FORBIDDEN", "You do not have permission to view this bill.");
+    }
+    if (code === "NOT_FOUND") {
+      return fail("NOT_FOUND", "This bill could not be found. Please refresh.");
+    }
+    return fail(code, "Could not load the bill right now. Please try again.");
+  }
+
+  const raw = data as AdminBillDetailRpcResponse | null;
+  if (!raw || !raw.bill || !raw.restaurant || !raw.totals) {
+    return fail("UNKNOWN", "Could not load the bill right now. Please try again.");
+  }
+
+  const detail: AdminBillDetail = {
+    session_id: raw.bill.session_id,
+    label: raw.bill.label,
+    status: raw.bill.status,
+    opened_at: raw.bill.opened_at,
+    closed_at: raw.bill.closed_at,
+    table_label: raw.bill.table_label,
+    restaurant: {
+      name: raw.restaurant.name,
+      address: raw.restaurant.address ?? null,
+      phone: raw.restaurant.phone ?? null,
+      logo_url: raw.restaurant.logo_url ?? null,
+      gstin: raw.restaurant.gstin ?? null,
+      fssai: raw.restaurant.fssai ?? null,
+      bill_footer: raw.restaurant.bill_footer ?? null,
+      tax_label: raw.restaurant.tax_label === "GST" ? "GST" : "Tax",
+      show_gst_split: Boolean(raw.restaurant.show_gst_split),
+      tax_enabled: Boolean(raw.restaurant.tax_enabled),
+      tax_percent: Number(raw.restaurant.tax_percent ?? 0),
+      prices_include_tax: Boolean(raw.restaurant.prices_include_tax),
+    },
+    lines: Array.isArray(raw.lines) ? raw.lines : [],
+    orders: Array.isArray(raw.orders) ? raw.orders : [],
+    totals: raw.totals,
+    payments: Array.isArray(raw.payments) ? raw.payments : [],
+  };
+
+  return { ok: true, data: detail };
 }

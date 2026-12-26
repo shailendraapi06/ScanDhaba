@@ -35,6 +35,7 @@ Rules:
 - **Customer app is PUBLIC (no login)** and talks only to Next.js route handlers under `/api/public/*`, which use the Supabase service-role key on the server only. The browser never gets direct database access for customers.
 - **Customer code never imports the browser Supabase client; it only calls `/api/public/*`.**
 - **The UPI id is returned only by `/api/public/session` inside the `upi` object; never from any other public endpoint.**
+- **gstin and fssai may be returned only inside `session.bill` of `/api/public/session`; never on the public website or other endpoints.**
 - **Public write endpoints must always be rate limited through `src/lib/rateLimit.ts`.**
 - **Admin app** uses Supabase Auth login and the Supabase client with the admin's session (protected by Row Level Security).
 - **Admin pages must only use the session-bound Supabase clients; the service-role client is for `src/app/api/public/*` and webhooks only.**
@@ -111,3 +112,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M10a Hardening and launch prep: done (migration 009 + m10_checks.sql)
 - M12 Restaurant profile and page editor: done (migration 010 + m12_checks.sql); M11 intentionally skipped
 - M13 Public website (landing page and public menu): done; M11 intentionally skipped
+- M14 Bills: done (migration 011 + m14_checks.sql); M11 intentionally skipped

@@ -108,6 +108,27 @@ export interface PublicSessionOrder {
   total_paise: number;
 }
 
+export interface PublicSessionBillRestaurant {
+  name: string;
+  address: string | null;
+  phone: string | null;
+  logo_url: string | null;
+  gstin: string | null;
+  fssai: string | null;
+  bill_footer: string | null;
+  tax_label: "Tax" | "GST";
+  show_gst_split: boolean;
+  tax_percent: number;
+}
+
+export interface PublicSessionBill {
+  label: string;
+  opened_at: string;
+  cash_paise: number;
+  upi_paise: number;
+  restaurant: PublicSessionBillRestaurant;
+}
+
 export interface PublicActiveSession {
   opened_at: string;
   orders: PublicSessionOrder[];
@@ -117,6 +138,7 @@ export interface PublicActiveSession {
   payment_status: PaymentState;
   payment_claim: PublicPaymentClaimState;
   paid_methods: PaymentMethod[];
+  bill: PublicSessionBill;
 }
 
 export interface PublicUpiPayload {

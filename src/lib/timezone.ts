@@ -217,3 +217,35 @@ export function getOpenNowStatus(
     label: "Closed today",
   };
 }
+
+const billDateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: IST_TIMEZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/**
+ * Formats an ISO timestamp in Asia/Kolkata for receipts (e.g. "26 Dec 2026, 8:45 PM").
+ */
+export function formatBillDateTimeIst(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  const parts = billDateTimeFormatter.formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const day = get("day");
+  const month = get("month");
+  const year = get("year");
+  const hour = get("hour");
+  const minute = get("minute");
+  const dayPeriod = get("dayPeriod").toUpperCase();
+  if (!day || !month || !year || !hour || !minute || !dayPeriod) {
+    return billDateTimeFormatter.format(date);
+  }
+  return `${day} ${month} ${year}, ${hour}:${minute} ${dayPeriod}`;
+}
+

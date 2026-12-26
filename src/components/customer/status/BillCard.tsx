@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { formatPaise } from "@/lib/money";
 import { PaymentBadge } from "@/components/customer/status/PaymentBadge";
 import type { PublicActiveSession } from "@/types/public";
@@ -7,11 +8,13 @@ import type { PublicActiveSession } from "@/types/public";
 interface BillCardProps {
   session: PublicActiveSession;
   paymentHighlighted?: boolean;
+  onDownloadBill?: () => void;
 }
 
 export function BillCard({
   session,
   paymentHighlighted = false,
+  onDownloadBill,
 }: BillCardProps) {
   // Only orders that count toward the bill (not cancelled, not pending_approval).
   const counted = session.orders.filter(
@@ -98,6 +101,17 @@ export function BillCard({
           </>
         ) : null}
       </div>
+
+      {onDownloadBill && session.payment_status === "paid" ? (
+        <button
+          type="button"
+          onClick={onDownloadBill}
+          className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-outline-admin bg-surface-card px-4 text-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container"
+        >
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Download bill</span>
+        </button>
+      ) : null}
     </section>
   );
 }

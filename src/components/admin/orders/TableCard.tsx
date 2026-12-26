@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, CheckCheck, Clock, CreditCard } from "lucide-react";
+import { BellRing, CheckCheck, Clock, CreditCard, ReceiptText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatPaise } from "@/lib/money";
 import { PaymentBadge } from "@/components/admin/orders/PaymentBadge";
@@ -45,6 +45,7 @@ interface TableCardProps {
   onResolvePayment: (paymentId: string, action: "confirm" | "reject") => void;
   onOpenMarkPaid: (card: AdminTableCardData) => void;
   onOpenCloseTable: (card: AdminTableCardData) => void;
+  onOpenBill?: (card: AdminTableCardData) => void;
 }
 
 export function TableCard({
@@ -56,6 +57,7 @@ export function TableCard({
   onResolvePayment,
   onOpenMarkPaid,
   onOpenCloseTable,
+  onOpenBill,
 }: TableCardProps) {
   const { label: openedAgo, isLongOpen } = formatOpenedAgo(
     card.session.opened_at,
@@ -156,6 +158,18 @@ export function TableCard({
           >
             <CreditCard className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>Mark as Paid</span>
+          </button>
+        ) : null}
+
+        {onOpenBill ? (
+          <button
+            type="button"
+            disabled={busyAction !== null}
+            onClick={() => onOpenBill(card)}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-outline-admin bg-surface-card text-label-lg font-semibold text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <ReceiptText className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>Bill</span>
           </button>
         ) : null}
 

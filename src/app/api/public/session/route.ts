@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { resolvePublicTable } from "@/lib/public/resolveTable";
 import { buildUpiPayLink } from "@/lib/payments/upiLink";
+import { formatBillLabel } from "@/lib/bill/format";
 import { publicMenuQuerySchema } from "@/lib/validation/public";
 import {
   enforceRateLimits,
@@ -14,6 +15,7 @@ import type {
   PublicActiveSession,
   PublicErrorResponse,
   PublicPaymentClaimState,
+  PublicSessionBill,
   PublicSessionOrder,
   PublicSessionOrderItem,
   PublicSessionResponse,
@@ -79,13 +81,13 @@ export async function GET(request: NextRequest) {
       supabase
         .from("restaurant_settings")
         .select(
-          "accept_orders, online_payment_enabled, counter_payment_enabled, upi_id"
+          "accept_orders, online_payment_enabled, counter_payment_enabled, upi_id, tax_percent"
         )
         .eq("restaurant_id", restaurant.id)
         .maybeSingle(),
       supabase
         .from("table_sessions")
-        .select("id, opened_at")
+        .select("id, opened_at, bill_no, bill_prefix")
         .eq("restaurant_id", restaurant.id)
         .eq("table_id", table.id)
         .eq("status", "open")
@@ -134,29 +136,46 @@ export async function GET(request: NextRequest) {
 
     const sessionId = openSessionRes.data.id as string;
 
-    const [ordersRes, summaryRes, paymentsRes] = await Promise.all([
-      supabase
-        .from("orders")
-        .select(
-          "id, order_no, status, note, subtotal_paise, tax_paise, service_paise, total_paise, created_at"
-        )
-        .eq("restaurant_id", restaurant.id)
-        .eq("session_id", sessionId)
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("session_summary")
-        .select("bill_paise, paid_paise, balance_paise, payment_status")
-        .eq("session_id", sessionId)
-        .maybeSingle(),
-      supabase
-        .from("payments")
-        .select("method, status, created_at")
-        .eq("restaurant_id", restaurant.id)
-        .eq("session_id", sessionId)
-        .order("created_at", { ascending: false }),
-    ]);
+    const [ordersRes, summaryRes, paymentsRes, restaurantDetailsRes, profileRes] =
+      await Promise.all([
+        supabase
+          .from("orders")
+          .select(
+            "id, order_no, status, note, subtotal_paise, tax_paise, service_paise, total_paise, created_at"
+          )
+          .eq("restaurant_id", restaurant.id)
+          .eq("session_id", sessionId)
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("session_summary")
+          .select("bill_paise, paid_paise, balance_paise, payment_status")
+          .eq("session_id", sessionId)
+          .maybeSingle(),
+        supabase
+          .from("payments")
+          .select("method, status, amount_paise, created_at")
+          .eq("restaurant_id", restaurant.id)
+          .eq("session_id", sessionId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("restaurants")
+          .select("address, phone, logo_url")
+          .eq("id", restaurant.id)
+          .maybeSingle(),
+        supabase
+          .from("restaurant_profile")
+          .select("gstin, fssai, bill_footer, tax_label, show_gst_split")
+          .eq("restaurant_id", restaurant.id)
+          .maybeSingle(),
+      ]);
 
-    if (ordersRes.error || summaryRes.error || paymentsRes.error) {
+    if (
+      ordersRes.error ||
+      summaryRes.error ||
+      paymentsRes.error ||
+      restaurantDetailsRes.error ||
+      profileRes.error
+    ) {
       console.error("Public session details load error");
       return NextResponse.json(
         { error: "SERVER_ERROR" } satisfies PublicErrorResponse,
@@ -216,11 +235,20 @@ export async function GET(request: NextRequest) {
 
     const paymentRows = paymentsRes.data ?? [];
 
-    // Distinct methods of confirmed payments.
+    // Distinct methods & confirmed cash/UPI aggregates.
     const paidMethodSet = new Set<PaymentMethod>();
+    let cashPaise = 0;
+    let upiPaise = 0;
     for (const p of paymentRows) {
       if (p.status === "confirmed") {
-        paidMethodSet.add(p.method as PaymentMethod);
+        const method = p.method as PaymentMethod;
+        const amount = Number(p.amount_paise ?? 0);
+        paidMethodSet.add(method);
+        if (method === "cash") {
+          cashPaise += amount;
+        } else if (method === "upi_counter" || method === "upi_online") {
+          upiPaise += amount;
+        }
       }
     }
 
@@ -239,6 +267,32 @@ export async function GET(request: NextRequest) {
     ) {
       paymentClaim = "rejected";
     }
+
+    const billPrefix =
+      (openSessionRes.data.bill_prefix as string | null)?.trim() || "SD";
+    const billNo = Number(openSessionRes.data.bill_no ?? 0);
+    const billBlock: PublicSessionBill = {
+      label: formatBillLabel(billPrefix, billNo),
+      opened_at: openSessionRes.data.opened_at as string,
+      cash_paise: cashPaise,
+      upi_paise: upiPaise,
+      restaurant: {
+        name: restaurant.name,
+        address:
+          (restaurantDetailsRes.data?.address as string | null) ?? null,
+        phone: (restaurantDetailsRes.data?.phone as string | null) ?? null,
+        logo_url:
+          (restaurantDetailsRes.data?.logo_url as string | null) ??
+          restaurant.logo_url ??
+          null,
+        gstin: (profileRes.data?.gstin as string | null) ?? null,
+        fssai: (profileRes.data?.fssai as string | null) ?? null,
+        bill_footer: (profileRes.data?.bill_footer as string | null) ?? null,
+        tax_label: profileRes.data?.tax_label === "GST" ? "GST" : "Tax",
+        show_gst_split: Boolean(profileRes.data?.show_gst_split),
+        tax_percent: Number(settingsRes.data?.tax_percent ?? 0),
+      },
+    };
 
     const upi: PublicUpiPayload | null =
       settings.online_payment_enabled && rawUpiId.length > 0 && balancePaise > 0
@@ -266,6 +320,7 @@ export async function GET(request: NextRequest) {
         payment_status: paymentStatus,
         payment_claim: paymentClaim,
         paid_methods: Array.from(paidMethodSet),
+        bill: billBlock,
       },
       upi,
     };

@@ -28,12 +28,15 @@ import {
   MenuErrorState,
   MissingTokenState,
 } from "@/components/customer/StateScreens";
+import { mergeBillLines } from "@/lib/bill/format";
+import { BillDialog } from "@/components/bill/BillDialog";
 import { ProgressStepper } from "@/components/customer/status/ProgressStepper";
 import { OrderList } from "@/components/customer/status/OrderList";
 import { BillCard } from "@/components/customer/status/BillCard";
 import { PaymentSection } from "@/components/customer/status/PaymentSection";
 import { EmptyScreen } from "@/components/customer/status/EmptyScreen";
 import { ClosedScreen } from "@/components/customer/status/ClosedScreen";
+import type { BillData } from "@/types/bill";
 import type { OrderStatus, PaymentState } from "@/lib/status";
 
 function StatusSkeleton() {
@@ -80,6 +83,9 @@ export function StatusScreen({ slug }: { slug: string }) {
   );
   const [stepperHighlighted, setStepperHighlighted] = useState(false);
   const [paymentHighlighted, setPaymentHighlighted] = useState(false);
+
+  const [billOpen, setBillOpen] = useState(false);
+  const [lastPaidBill, setLastPaidBill] = useState<BillData | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -190,6 +196,53 @@ export function StatusScreen({ slug }: { slug: string }) {
     };
   }, [activeSession]);
 
+  const activeBillData = useMemo<BillData | null>(() => {
+    if (!activeData || !activeSession) return null;
+    const counted = activeSession.orders.filter(
+      (o) => o.status !== "cancelled" && o.status !== "pending_approval"
+    );
+    const subtotalPaise = counted.reduce((sum, o) => sum + o.subtotal_paise, 0);
+    const servicePaise = counted.reduce((sum, o) => sum + o.service_paise, 0);
+    const taxPaise = counted.reduce((sum, o) => sum + o.tax_paise, 0);
+
+    return {
+      label: activeSession.bill.label,
+      status: "open",
+      opened_at: activeSession.bill.opened_at,
+      closed_at: null,
+      table_label: activeData.table.label,
+      restaurant: activeSession.bill.restaurant,
+      lines: mergeBillLines(activeSession.orders),
+      totals: {
+        subtotal_paise: subtotalPaise,
+        service_paise: servicePaise,
+        tax_paise: taxPaise,
+        bill_paise: activeSession.bill_paise,
+        paid_paise: activeSession.paid_paise,
+        cash_paise: activeSession.bill.cash_paise,
+        upi_paise: activeSession.bill.upi_paise,
+        balance_paise: activeSession.balance_paise,
+        payment_status:
+          activeSession.bill_paise === 0
+            ? "no_charge"
+            : activeSession.payment_status,
+      },
+    };
+  }, [activeData, activeSession]);
+
+  // Preserve the latest paid bill snapshot in memory so the closed thank-you screen
+  // still offers Download bill (without the "Provisional bill" line). Clear it if
+  // the open session is no longer paid (e.g. a new item was added).
+  useEffect(() => {
+    if (!activeBillData) return;
+    const nextValue =
+      activeBillData.totals.payment_status === "paid" ? activeBillData : null;
+    const timer = window.setTimeout(() => {
+      setLastPaidBill(nextValue);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeBillData]);
+
   const latestNonCancelledOrderNo = useMemo(() => {
     if (!activeSession) return null;
     const nonCancelled = activeSession.orders.filter(
@@ -227,11 +280,26 @@ export function StatusScreen({ slug }: { slug: string }) {
 
   if (!data.session) {
     if (hadSessionOnce) {
+      const closedBill: BillData | null = lastPaidBill
+        ? {
+            ...lastPaidBill,
+            status: "closed",
+          }
+        : null;
+
       return (
-        <ClosedScreen
-          restaurantName={data.restaurant.name}
-          menuHref={menuHref}
-        />
+        <>
+          <ClosedScreen
+            restaurantName={data.restaurant.name}
+            menuHref={menuHref}
+            onDownloadBill={closedBill ? () => setBillOpen(true) : undefined}
+          />
+          <BillDialog
+            open={billOpen && closedBill !== null}
+            bill={closedBill}
+            onClose={() => setBillOpen(false)}
+          />
+        </>
       );
     }
     return (
@@ -325,6 +393,11 @@ export function StatusScreen({ slug }: { slug: string }) {
         <BillCard
           session={data.session}
           paymentHighlighted={paymentHighlighted}
+          onDownloadBill={
+            data.session.payment_status === "paid" && activeBillData
+              ? () => setBillOpen(true)
+              : undefined
+          }
         />
 
         <PaymentSection
@@ -379,6 +452,12 @@ export function StatusScreen({ slug }: { slug: string }) {
           </div>
         )}
       </div>
+
+      <BillDialog
+        open={billOpen && activeBillData !== null}
+        bill={activeBillData}
+        onClose={() => setBillOpen(false)}
+      />
     </div>
   );
 }

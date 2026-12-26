@@ -86,3 +86,6 @@ Short reference for the public customer menu (`GET /api/public/menu` and `/r/[sl
 *Note (M7 update):* Menu state and token resolution are now shared between Screen 1 and Screen 2 via `MenuProvider` (`src/lib/customer/useMenu.tsx`) mounted in `src/app/r/[slug]/layout.tsx`. See `docs/order-notes.md` for Screen 2 and `POST /api/public/orders`.
 
 *Note (M9 update):* Table/token lookup is now centralized in `src/lib/public/resolveTable.ts` (reused by `menu`, `session`, and `upi-claim` endpoints). Screen 3 (`/r/[slug]/status`) is live with 5s polling, bill summary, and UPI claim flow — see `docs/payment-notes.md`.
+
+*Note (M14 update):* `GET /api/public/session` now includes `session.bill` (`label`, `opened_at`, `cash_paise`, `upi_paise`, and `restaurant: { name, address, phone, logo_url, gstin, fssai, bill_footer, tax_label, show_gst_split, tax_percent }`) when an open session exists. `gstin` and `fssai` are exposed **only** inside `session.bill` of `/api/public/session` (never on `/api/public/menu` or the public website). On `/r/[slug]/status`, the `Download bill` button appears on the Bill card **only when `payment_status === "paid"`**, and the last paid bill snapshot is kept in memory while the page stays open so the thank-you screen after table close still offers `Download bill` (without `"Provisional bill"`). See `docs/bill-notes.md`.
+
