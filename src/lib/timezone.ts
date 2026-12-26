@@ -320,4 +320,40 @@ export function getBusinessDate(
   return todayIst;
 }
 
+/**
+ * Formats an ISO timestamp or Date as "YYYY-MM-DD" in Asia/Kolkata (or "" if null/invalid).
+ */
+export function formatIstDate(
+  ts: string | Date | null | undefined
+): string {
+  if (!ts) return "";
+  const date = ts instanceof Date ? ts : new Date(ts);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = istDatePartsFormatter.formatToParts(date);
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  const day = parts.find((p) => p.type === "day")?.value ?? "";
+  if (!year || !month || !day) return "";
+  return `${year}-${month}-${day}`;
+}
 
+/**
+ * Formats an ISO timestamp or Date as "YYYY-MM-DD HH:mm" in Asia/Kolkata (or "" if null/invalid).
+ */
+export function formatIstDateTime(
+  ts: string | Date | null | undefined
+): string {
+  if (!ts) return "";
+  const date = ts instanceof Date ? ts : new Date(ts);
+  if (Number.isNaN(date.getTime())) return "";
+  const datePart = formatIstDate(date);
+  if (!datePart) return "";
+  const rawTime = timeFormatter.format(date);
+  const [rawH = "00", rawM = "00"] = rawTime.split(":");
+  // Some ICU implementations format midnight as "24:00".
+  const hour = Number(rawH) === 24 ? 0 : Number(rawH);
+  const minute = Number(rawM);
+  const hh = String(hour).padStart(2, "0");
+  const mm = String(minute).padStart(2, "0");
+  return `${datePart} ${hh}:${mm}`;
+}

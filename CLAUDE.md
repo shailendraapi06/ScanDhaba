@@ -40,6 +40,7 @@ Rules:
 - **Admin app** uses Supabase Auth login and the Supabase client with the admin's session (protected by Row Level Security).
 - **Admin pages must only use the session-bound Supabase clients; the service-role client is for `src/app/api/public/*` and webhooks only.**
 - **Admin order changes go through the `admin_*` database functions only; never update `orders`, `payments` or `table_sessions` status directly from the UI.**
+- **Export routes always derive the restaurant from the logged-in admin and never include customer names or phone numbers.**
 - **Money** is always stored and calculated as integer paise (`₹180.50` = `18050`). Never floats. Always format INR via `src/lib/money.ts`.
 - **Prices, totals, and payment status** are always computed on the server, never trusted from the browser.
 - **Service-role key** (`SUPABASE_SERVICE_ROLE_KEY`) must NEVER be imported into any client component or exposed with a `NEXT_PUBLIC_` prefix. `src/lib/supabase/service.ts` imports `"server-only"`.
@@ -114,3 +115,4 @@ admin_ui/                   # Admin Stitch designs (gitignored locally, read-onl
 - M13 Public website (landing page and public menu): done; M11 intentionally skipped
 - M14 Bills: done (migration 011 + m14_checks.sql); M11 intentionally skipped
 - M15 History: done (migration 012 + m15_checks.sql); M11 intentionally skipped
+- M16 CSV export: done; M11 intentionally skipped

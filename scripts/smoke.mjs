@@ -332,6 +332,26 @@ async function run() {
     );
   }
 
+  // 12. Admin CSV export routes (M16) reject unauthenticated GET requests with 401/403 and no CSV data.
+  for (const exportPath of [
+    "/api/admin/export/bills?from=2026-10-01&to=2026-10-01",
+    "/api/admin/export/daily?from=2026-10-01&to=2026-10-01",
+  ]) {
+    const res = await fetch(`${baseUrl}${exportPath}`, { redirect: "manual" });
+    const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+    const bodyText = await res.text();
+    const statusOk = res.status === 401 || res.status === 403;
+    const noCsv =
+      !contentType.includes("text/csv") &&
+      !bodyText.includes("Bill No") &&
+      !bodyText.includes("Business Date");
+    report(
+      statusOk && noCsv,
+      `Unauthenticated GET ${exportPath} returns 401/403 with no CSV data`,
+      `HTTP ${res.status}, content-type=${contentType || "none"}`
+    );
+  }
+
   console.log(`\nSMOKE SUMMARY: ${passed} PASSED, ${failed} FAILED`);
   if (failed > 0) process.exit(1);
 }

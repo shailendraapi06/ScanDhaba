@@ -2,12 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  Download,
-  FileText,
-  RefreshCw,
-} from "lucide-react";
+import { AlertCircle, FileText, RefreshCw } from "lucide-react";
 import {
   buildHistoryHref,
   HISTORY_PAGE_SIZE,
@@ -20,6 +15,7 @@ import { TotalsCard } from "@/components/admin/history/TotalsCard";
 import { OrdersTable } from "@/components/admin/history/OrdersTable";
 import { Pagination } from "@/components/admin/history/Pagination";
 import { BillDrawer } from "@/components/admin/history/BillDrawer";
+import { ExportControl } from "@/components/admin/history/ExportControl";
 import type {
   HistoryBillsRow,
   HistoryBillsTotals,
@@ -137,15 +133,11 @@ export function HistoryPage({
             <span>Refresh</span>
           </button>
 
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="inline-flex min-h-[48px] cursor-not-allowed items-center justify-center gap-2 rounded-md border border-outline-variant bg-surface-container px-4 text-label-md font-semibold text-on-surface-variant opacity-80"
-          >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Export (coming in M16)</span>
-          </button>
+          <ExportControl
+            query={query}
+            businessToday={businessToday}
+            tables={tables}
+          />
         </div>
       </header>
 
